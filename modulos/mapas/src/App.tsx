@@ -244,6 +244,9 @@ export default function App() {
               <Route path="/variedades" element={<Tela><Mapas key="variedade" tipo="variedade" /></Tela>} />
               <Route path="/variedades/novo" element={<Tela><NovoMapaVariedade key="novo" /></Tela>} />
               <Route path="/variedades/:id" element={<Tela><NovoMapaVariedade key="salvo" /></Tela>} />
+              {/* cadastros das variedades (cor e nome comercial): todo usuário do Mapas */}
+              <Route path="/variedades/cores" element={<Tela><CoresVariedades /></Tela>} />
+              <Route path="/variedades/nomes" element={<Tela><VariedadesPims /></Tela>} />
               <Route path="/secas" element={<Tela><Mapas key="seca" tipo="seca" /></Tela>} />
               <Route path="/secas/novo" element={<Tela><NovoMapaSeca key="novo" /></Tela>} />
               <Route path="/secas/:id" element={<Tela><NovoMapaSeca key="salvo" /></Tela>} />
@@ -259,8 +262,6 @@ export default function App() {
                 <Route path="/safras" element={<Tela><Safras /></Tela>} />
                 <Route path="/safras/:safraId/plantio/:fazendaId" element={<Tela><Plantio /></Tela>} />
                 <Route path="/safras/:safraId/areas/:fazendaId" element={<Tela><AreasCultura /></Tela>} />
-                <Route path="/variedades/cores" element={<Tela><CoresVariedades /></Tela>} />
-                <Route path="/variedades/nomes" element={<Tela><VariedadesPims /></Tela>} />
               </Route>
               <Route path="*" element={<Navigate to="/inicio" replace />} />
             </Route>

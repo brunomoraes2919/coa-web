@@ -110,7 +110,6 @@ export default function Inicio() {
     };
   }, []);
   useEffect(() => {
-    if (!admin) return;
     let ativo = true;
     repo()
       .listarVariedadesPims()
@@ -119,7 +118,7 @@ export default function Inicio() {
     return () => {
       ativo = false;
     };
-  }, [admin]);
+  }, []);
 
   const historico = (tipo: TipoMapa) => (mapas ? textoHistorico(resumoHistorico(mapas, tipo)) : undefined);
 
@@ -223,7 +222,8 @@ export default function Inicio() {
       <Grupo titulo="Mapa de dias sem chuva" cards={seca} />
       <Grupo titulo="Mapa de variedade" cards={variedade} />
       {ehSuper ? <Grupo titulo="CAR e matrícula" cards={car} /> : null}
-      {admin ? <Grupo titulo="Cadastros" cards={cadastros} /> : null}
+      {/* Fazendas e Safras: administrador; cores e nome comercial das variedades: todo usuário do Mapas */}
+      <Grupo titulo="Cadastros" cards={admin ? cadastros : cadastros.filter((c) => c.para.startsWith('/variedades/'))} />
     </div>
   );
 }

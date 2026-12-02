@@ -746,10 +746,10 @@
       return l.concat([{ barra: v.pct, t: pct(v.pct), cor: ed.cores[v.v] }, v.ini ? dc(v.ini) + ' a ' + dc(v.fim) : 'não iniciada']);
     });
     var colsVar = comPop
-      ? [{ t: 'Variedade', w: 0.25 }, { t: 'Talhões', w: 0.07, al: 'right' }, { t: 'Prevista', w: 0.1, al: 'right' }, { t: 'Plantada', w: 0.1, al: 'right' }, { t: 'Sementes/m', w: 0.09, al: 'right' }, { t: 'População', w: 0.11, al: 'right' }, { t: '% plantado', w: 0.15 }, { t: 'Janela', w: 0.13, al: 'right' }]
+      ? [{ t: 'Variedade', w: 0.25 }, { t: 'Talhões', w: 0.07, al: 'right' }, { t: 'Prevista', w: 0.1, al: 'right' }, { t: 'Plantada', w: 0.1, al: 'right' }, { t: 'Plantas/m', w: 0.09, al: 'right' }, { t: 'População', w: 0.11, al: 'right' }, { t: '% plantado', w: 0.15 }, { t: 'Janela', w: 0.13, al: 'right' }]
       : [{ t: 'Variedade', w: 0.27 }, { t: 'Talhões', w: 0.09, al: 'right' }, { t: 'Prevista', w: 0.12, al: 'right' }, { t: 'Plantada', w: 0.12, al: 'right' }, { t: '% plantado', w: 0.22 }, { t: 'Janela', w: 0.18, al: 'right' }];
     y = tabela(c, { x: MX, y: y, w: ww }, colsVar, ls, { lh: 30 });
-    if (comPop) { tx(c, 'Sementes por metro linear e população em plantas por hectare, cadastradas no mapa de variedade do COA WEB.', MX, y + 20, 11, 500, C.fraco, { max: ww }); y += 26; }
+    if (comPop) { tx(c, 'Plantas por metro linear e população em plantas por hectare, cadastradas no mapa de variedade do COA WEB.', MX, y + 20, 11, 500, C.fraco, { max: ww }); y += 26; }
     y += 30;
     var comIni = vs.filter(function (v) { return v.v !== RL.SEM_VARIEDADE; }).slice(0, 12);
     if (m.ini && comIni.length && y < H - 260) {

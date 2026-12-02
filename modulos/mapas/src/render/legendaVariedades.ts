@@ -1,7 +1,7 @@
 /**
  * Legenda do mapa de variedade em forma de tabela: título "Variedades", cabeçalho e uma linha por variedade com
  * amostra da cor | Nome comercial | Variedade (PIMS) | ha | %. Com sementes por metro ou população cadastradas na
- * fazenda, entram as colunas Sem./m e População antes de ha. Os nomes quebram em até 3 linhas dentro da coluna.
+ * fazenda, entram as colunas Plantas/m e População antes de ha. Os nomes quebram em até 3 linhas dentro da coluna.
  * No painel lateral prefere reduzir o texto; na faixa inferior (retrato) prefere dividir as linhas em blocos lado a
  * lado (cada bloco com o seu cabeçalho). Medidas em mm do A3 (k = 1); `s` = px por mm.
  */
@@ -26,7 +26,7 @@ const SEM_NOME = '—';
 
 export const CABECALHO_VARIEDADES = ['Nome comercial', 'Variedade (PIMS)', 'ha', '%'] as const;
 /** colunas que entram quando a fazenda tem sementes por metro ou população cadastradas */
-export const CABECALHO_POPULACAO = ['Sem./m', 'População'] as const;
+export const CABECALHO_POPULACAO = ['Plantas/m', 'População'] as const;
 
 interface Linha {
   cor: string;

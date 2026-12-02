@@ -201,14 +201,14 @@ describe('legenda em tabela com sementes por metro e população', () => {
   it('cabeçalho de nome mais largo que a coluna quebra em linhas e não invade a coluna seguinte', () => {
     const { ctx, textos } = ctxFalso();
     planejarTabelaVariedades(ctx, base(true), { w: 61.4, h: 150 }, 4, 'lateral')!.desenhar(0, 0);
-    const cabs = textos.filter((x) => /^(Nome|comercial|Nome comercial|Variedade|\(PIMS\)|Variedade \(PIMS\)|Sem\.\/m)$/.test(x.t));
+    const cabs = textos.filter((x) => /^(Nome|comercial|Nome comercial|Variedade|\(PIMS\)|Variedade \(PIMS\)|Plantas\/m)$/.test(x.t));
     const xPims = Math.min(...cabs.filter((x) => /Variedade|PIMS/.test(x.t)).map((x) => x.x));
-    const xSem = cabs.find((x) => x.t === 'Sem./m')!.x;
+    const xSem = cabs.find((x) => x.t === 'Plantas/m')!.x;
     for (const c of cabs.filter((x) => /Nome|comercial/.test(x.t))) expect(c.x + c.t.length * 2.4 * 4 * 0.5).toBeLessThanOrEqual(xPims + 1e-6);
     expect(xPims).toBeLessThan(xSem);
   });
 
-  it('com valores: colunas Sem./m e População antes de ha, "—" na variedade sem cadastro, dentro da largura do painel', () => {
+  it('com valores: colunas Plantas/m e População antes de ha, "—" na variedade sem cadastro, dentro da largura do painel', () => {
     const { ctx, textos } = ctxFalso();
     const plano = planejarTabelaVariedades(ctx, base(true), { w: 61.4, h: 150 }, 4, 'lateral')!;
     expect(plano.w).toBeLessThanOrEqual(61.4 + 1e-9);
@@ -216,7 +216,7 @@ describe('legenda em tabela com sementes por metro e população', () => {
     const ts = textos.map((x) => x.t);
     expect(ts).toEqual(expect.arrayContaining([...CABECALHO_POPULACAO, '12,2', '244.000']));
     const x = (t: string) => textos.find((p) => p.t === t)!.x;
-    expect(x('Sem./m')).toBeLessThan(x('População'));
+    expect(x('Plantas/m')).toBeLessThan(x('População'));
     expect(x('População')).toBeLessThan(x('ha'));
     // a NEO700 sem cadastro: "—" nas duas colunas (mais o "—" do nome comercial)
     expect(ts.filter((t) => t === '—')).toHaveLength(3);

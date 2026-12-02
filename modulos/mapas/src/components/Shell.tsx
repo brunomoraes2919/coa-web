@@ -129,7 +129,6 @@ const ITENS: ItemNav[] = [
       </>,
     ),
     ativo: (c) => c === '/variedades/cores',
-    admin: true,
   },
   {
     para: '/variedades/nomes',
@@ -141,7 +140,6 @@ const ITENS: ItemNav[] = [
       </>,
     ),
     ativo: (c) => c === '/variedades/nomes',
-    admin: true,
   },
   {
     para: '/car',

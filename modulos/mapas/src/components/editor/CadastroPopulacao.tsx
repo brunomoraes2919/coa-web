@@ -90,7 +90,7 @@ export default function CadastroPopulacao({ resumo, chaves, gravados, erroLeitur
       ) : (
         <div className="pilha">
           <p className="suave">
-            Sementes por metro linear e população (plantas por hectare; pode digitar em mil, como 244) de cada variedade desta fazenda nesta safra. Saem na
+            Plantas por metro linear e população (plantas por hectare; pode digitar em mil, como 244) de cada variedade desta fazenda nesta safra. Saem na
             tabela da legenda do mapa e na Revista do Operacional. Deixe em branco o que não quiser mostrar.
           </p>
           <div className="tabela-rolagem">
@@ -98,7 +98,7 @@ export default function CadastroPopulacao({ resumo, chaves, gravados, erroLeitur
               <thead>
                 <tr>
                   <th>Variedade</th>
-                  <th className="num">Sementes/m</th>
+                  <th className="num">Plantas/m</th>
                   <th className="num">População</th>
                 </tr>
               </thead>
@@ -119,7 +119,7 @@ export default function CadastroPopulacao({ resumo, chaves, gravados, erroLeitur
                           inputMode="decimal"
                           value={c.sementes}
                           placeholder="ex.: 12,2"
-                          aria-label={`Sementes por metro de ${nome}`}
+                          aria-label={`Plantas por metro de ${nome}`}
                           aria-invalid={invalido === `${i.chave}|sementes` || undefined}
                           onChange={(e) => mudar(i.chave, 'sementes', e.target.value)}
                         />

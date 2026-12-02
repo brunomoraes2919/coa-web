@@ -6,7 +6,7 @@ import SeletorCor from '../components/editor/SeletorCor';
 import '../components/editor/editor.css';
 import type { CorVariedade } from '../lib/types';
 
-/** Cadastro de cores das variedades: trocar a cor ou apagar uma variedade (administrador). */
+/** Cadastro de cores das variedades: trocar a cor ou apagar uma variedade (todo usuário do Mapas). */
 export default function CoresVariedades() {
   const [lista, setLista] = useState<CorVariedade[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);

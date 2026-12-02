@@ -361,7 +361,7 @@ export function validarPopulacao(sementes: string, populacao: string): { semente
   const s = lerNumeroBr(sementes);
   const lida = lerNumeroBr(populacao);
   const p = lida !== null && !Number.isNaN(lida) && lida > 0 && lida < POPULACAO_EM_MIL ? lida * 1000 : lida;
-  if (s !== null && (Number.isNaN(s) || s <= 0 || s >= 100)) return { erro: 'Sementes por metro: use um número entre 0 e 100, como 12,2.', campo: 'sementes' };
+  if (s !== null && (Number.isNaN(s) || s <= 0 || s >= 100)) return { erro: 'Plantas por metro: use um número entre 0 e 100, como 12,2.', campo: 'sementes' };
   if (p !== null && (Number.isNaN(p) || p < 1000 || p > 2_000_000)) return { erro: 'População: use plantas por hectare, entre 1.000 e 2.000.000, como 244.000.', campo: 'populacao' };
   return { sementesMetro: s === null ? null : Math.round(s * 100) / 100, populacao: p === null ? null : Math.round(p), erro: null };
 }

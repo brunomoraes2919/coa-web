@@ -14,7 +14,6 @@ import { SecaoAparencia } from '../components/editor/SecaoAparencia';
 import { useCadastros, useLogo } from '../components/editor/hooks';
 import { useCoresVariedade } from '../components/editor/useCoresVariedade';
 import { useNomesComerciais } from '../components/editor/useNomesComerciais';
-import { usePerfil } from '../components/usePerfil';
 import { useMapaPlantio, useTalhoesEPlantio } from '../components/editor/usePlantioMapa';
 import { usePreSelecaoCoa } from '../components/editor/usePreSelecaoCoa';
 import '../components/editor/editor.css';
@@ -90,7 +89,6 @@ export default function NovoMapaVariedade() {
   const { cores, aviso: avisoCores } = useCoresVariedade(feicoes, fixas);
   // nome comercial do cadastro de Variedades: "Nome comercial (nome do PIMS)" na legenda, na tabela e no mapa salvo
   const { lista: variedadesPims, comerciais } = useNomesComerciais();
-  const admin = usePerfil() === 'admin';
   // sementes por metro e população da fazenda e safra (cadastro na seção 2; saem na tabela da legenda)
   const chavesPims = useMemo(() => chavesPimsDoMapa(fazenda, safra), [fazenda, safra]);
   const { mapa: populacao, erro: erroPopulacao, recarregar: recarregarPopulacao } = usePopulacao(chavesPims);
@@ -256,7 +254,7 @@ export default function NovoMapaVariedade() {
           <p>
             {semNome.slice(0, 8).join(', ')}
             {semNome.length > 8 ? ` e mais ${semNome.length - 8}` : ''}: no mapa {semNome.length === 1 ? 'ela sai' : 'elas saem'} só com o nome do PIMS.{' '}
-            {admin ? <Link to="/variedades/nomes">Cadastrar o nome comercial</Link> : 'Peça ao administrador para cadastrar em Mapas → Cadastros → Variedades.'}
+            <Link to="/variedades/nomes">Cadastrar o nome comercial</Link>
           </p>
         </Aviso>
       )}

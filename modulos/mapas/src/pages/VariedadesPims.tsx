@@ -17,7 +17,7 @@ function peso(v: VariedadePims, novas: Set<string>): number {
 }
 
 /**
- * Cadastro de variedades do PIMS com o nome comercial (administrador). A lista vem do PIMS pela rotina da VM (de
+ * Cadastro de variedades do PIMS com o nome comercial (todo usuário do Mapas). A lista vem do PIMS pela rotina da VM (de
  * hora em hora); aqui só se digita o nome comercial, que salva ao sair do campo. No mapa de variedade a variedade
  * sai como "Nome comercial (nome do PIMS)".
  */
