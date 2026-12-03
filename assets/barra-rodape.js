@@ -47,8 +47,10 @@
     const atual = modulos().find((m) => m.chave === categoriaAtual);
     $('barra-modulo').hidden = !noModulo || naInicial;
     $('barra-modulo-nome').textContent = atual ? atual.nome : 'Módulos';
-    // no Controle Técnico quem manda é o depósito do usuário, não a fazenda; sem fazenda liberada, não há o que escolher
-    const semUnidade = !select.options.length || (noModulo && $('app-shell').classList.contains('modo-controle'));
+    // no Controle Técnico quem manda é o depósito do usuário, não a fazenda; no Rastreamento é a frota inteira do
+    // servidor do Tracker, sem fazenda; sem fazenda liberada, não há o que escolher
+    const shell = $('app-shell').classList;
+    const semUnidade = !select.options.length || (noModulo && (shell.contains('modo-controle') || shell.contains('modo-rastreamento')));
     $('barra-unidade').hidden = semUnidade;
     const o = select.selectedOptions[0];
     $('barra-unidade-nome').textContent = o ? o.textContent : '';

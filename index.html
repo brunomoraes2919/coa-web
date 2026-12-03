@@ -1288,7 +1288,13 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
     <div id="nav-rastreamento" style="display:none">
       <div class="nav-eyebrow">Rastreamento</div>
       <nav>
-        <button class="nav-btn" data-page="rastreamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 13.5s-4-3.6-4-7a4 4 0 0 1 8 0c0 3.4-4 7-4 7Z"/><circle cx="16.5" cy="6.5" r="1.4"/><circle cx="5" cy="8" r="1.6"/><path d="M5 9.6V16a3 3 0 0 0 3 3h5.5a3 3 0 0 0 3-3v-1"/></svg>Veículos</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="mapa-ao-vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa ao vivo</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Histórico</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="reproducao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>Reprodução</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Relatórios</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>Alertas</button>
+        <button class="nav-btn" data-page="rastreamento" data-rastreamento="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9"/></svg>Ranking</button>
       </nav>
     </div>
     <div id="nav-controle" style="display:none">
@@ -2038,7 +2044,7 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     else if(btn.dataset.previsao) irParaPrevisao(btn.dataset.previsao);
     else if(btn.dataset.chuva) irParaChuva(btn.dataset.chuva);
     else if(btn.dataset.page === 'painel') irParaPainel();
-    else if(btn.dataset.page === 'rastreamento') irParaRastreamento();
+    else if(btn.dataset.rastreamento) irParaRastreamento(btn.dataset.rastreamento);
     else if(btn.dataset.page === 'aderencia') irParaAderencia();
     else if(btn.dataset.valid) irParaValidacao(btn.dataset.valid);
     else if(btn.dataset.ctrl) irParaControle(btn.dataset.ctrl);
@@ -5113,9 +5119,41 @@ function descarregarPainel(){
    usa a sessão do Supabase do COA WEB para falar com o servidor do Tracker (wss://34-28-129-150.sslip.io/coa), que
    confere de novo a categoria 'rastreamento'. Não usa a fazenda do menu lateral. Enquanto a pasta rastreamento/
    não estiver publicada, a tela avisa em vez de abrir uma página de erro dentro do quadro.
+   Como no Locks SAT, o menu é o deste lado (o módulo, com ?embed=1, esconde o rail, o topo e a busca dele):
+   - COA → módulo: o botão troca só o hash do iframe (#/locks-tracker/<rota>); o módulo não recarrega;
+   - módulo → COA: { tipo:'rastreamento-rota', rota, titulo } a cada troca de tela (inclusive pelos links de
+     dentro do módulo), para destacar o botão certo. Só aceita mensagens da mesma origem vindas do próprio iframe.
    ===================================================================== */
+const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','alertas','ranking'];
+const RASTREAMENTO_ROTA_INICIAL = 'dashboard';
 let rastreamentoFrame = null;   // iframe #rastreamento-frame (criado na primeira entrada; removido ao sair)
 let rastreamentoGeracao = 0;    // muda a cada abertura e descarga: a conferência que chega atrasada não cria o iframe
+let rastreamentoRotaAtual = RASTREAMENTO_ROTA_INICIAL;
+function urlRastreamento(rota){
+  return 'rastreamento/index.html?embed=1#/locks-tracker/' + rota;
+}
+function destacarBotaoRastreamento(){
+  document.querySelectorAll('#nav-rastreamento .nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.rastreamento===rastreamentoRotaAtual));
+}
+// o iframe já está no módulo (rastreamento/, rastreamento/index.html, ?embed=1)? então basta trocar o hash
+function navegarRastreamento(rota){
+  let loc = null;
+  try{
+    loc = rastreamentoFrame.contentWindow.location;
+    const pasta = new URL('rastreamento/', location.href).pathname.replace(/\/$/, '');
+    if(loc.pathname.replace(/\/(index\.html)?$/, '') !== pasta || new URLSearchParams(loc.search).get('embed') !== '1') loc = null;
+  }catch(e){ loc = null; }
+  if(loc) loc.hash = '#/locks-tracker/' + rota;
+  else rastreamentoFrame.src = urlRastreamento(rota);
+}
+window.addEventListener('message', ev=>{
+  if(ev.origin !== location.origin) return;
+  if(!rastreamentoFrame || ev.source !== rastreamentoFrame.contentWindow) return;
+  const d = ev.data;
+  if(!d || typeof d !== 'object' || d.tipo !== 'rastreamento-rota' || !RASTREAMENTO_ROTAS.includes(d.rota)) return;
+  rastreamentoRotaAtual = d.rota;
+  destacarBotaoRastreamento();
+});
 function avisoRastreamento(texto){
   const antigo = document.getElementById('rastreamento-aviso');
   if(antigo) antigo.remove();
@@ -5127,10 +5165,14 @@ function avisoRastreamento(texto){
   aviso.textContent = texto;
   document.querySelector('.page[data-page="rastreamento"]').appendChild(aviso);
 }
-async function irParaRastreamento(){
+// rota: um botão do menu; sem rota (cartão, troca de módulo), o módulo continua onde estava
+async function irParaRastreamento(rota){
   if(!podeCategoria('rastreamento')){ mostrarCategoriaScreen(); return; }
+  const trocou = typeof rota === 'string' && RASTREAMENTO_ROTAS.includes(rota);
+  if(trocou) rastreamentoRotaAtual = rota;
   irPara('rastreamento');
-  if(rastreamentoFrame) return;
+  destacarBotaoRastreamento();
+  if(rastreamentoFrame){ if(trocou) navegarRastreamento(rastreamentoRotaAtual); return; }
   const geracao = ++rastreamentoGeracao;
   coaLoader.mostrar('Abrindo o Rastreamento', true);
   // a pasta do módulo existe? (sem ela, o quadro mostraria a página de "não encontrado" do servidor)
@@ -5151,7 +5193,7 @@ async function irParaRastreamento(){
   frame.allow = 'fullscreen'; // tela cheia do mapa
   frame.title = 'Rastreamento';
   frame.addEventListener('load', ()=>{ if(frame === rastreamentoFrame) coaLoader.esconder(); });
-  frame.src = 'rastreamento/index.html?embed=1';
+  frame.src = urlRastreamento(rastreamentoRotaAtual);
   rastreamentoFrame = frame;
   document.querySelector('.page[data-page="rastreamento"]').appendChild(frame);
 }
@@ -5172,6 +5214,7 @@ function descarregarRastreamento(){
     rastreamentoFrame.remove();
   }
   rastreamentoFrame = null;
+  rastreamentoRotaAtual = RASTREAMENTO_ROTA_INICIAL;
   avisoRastreamento(null);
 }
 
@@ -6331,6 +6374,6 @@ sb.auth.onAuthStateChange((event)=>{
     <div class="barra-lista" id="barra-unidade-lista" role="menu" aria-label="Trocar de unidade" hidden></div>
   </div>
 </div>
-<script src="assets/barra-rodape.js?v=202610301200"></script>
+<script src="assets/barra-rodape.js?v=202612031530"></script>
 </body>
 </html>
