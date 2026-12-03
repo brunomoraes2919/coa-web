@@ -949,7 +949,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 .sat-aviso-fechar{all:unset;cursor:pointer;padding:0 4px;font-size:18px;line-height:1;color:var(--texto-suave);}
 </style>
 <link rel="stylesheet" href="assets/tema-locks.css?v=202610300100">
-<link rel="stylesheet" href="assets/casca-locks.css?v=202610301800">
+<link rel="stylesheet" href="assets/casca-locks.css?v=202612031700">
 </head>
 <body>
 
@@ -5123,6 +5123,8 @@ function descarregarPainel(){
    - COA → módulo: o botão troca só o hash do iframe (#/locks-tracker/<rota>); o módulo não recarrega;
    - módulo → COA: { tipo:'rastreamento-rota', rota, titulo } a cada troca de tela (inclusive pelos links de
      dentro do módulo), para destacar o botão certo. Só aceita mensagens da mesma origem vindas do próprio iframe.
+   - módulo → COA: { tipo:'rastreamento-conexao', estado:'open'|'connecting'|'closed', rotulo, detalhe } a cada
+     mudança da conexão com o servidor do Tracker: vira o "AO VIVO" à esquerda da barra do rodapé (#barra-status).
    ===================================================================== */
 const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','alertas','ranking'];
 const RASTREAMENTO_ROTA_INICIAL = 'dashboard';
@@ -5146,11 +5148,27 @@ function navegarRastreamento(rota){
   if(loc) loc.hash = '#/locks-tracker/' + rota;
   else rastreamentoFrame.src = urlRastreamento(rota);
 }
+const RASTREAMENTO_ESTADOS = ['open','connecting','closed'];
+// conexão do módulo com o servidor do Tracker, na barra do rodapé (null apaga; a barra-rodape.js decide quando aparece)
+function mostrarConexaoRastreamento(c){
+  const caixa = document.getElementById('barra-status');
+  if(!caixa) return;
+  document.getElementById('barra-status-rotulo').textContent = c ? c.rotulo : '';
+  document.getElementById('barra-status-detalhe').textContent = c ? c.detalhe : '';
+  caixa.title = c ? c.detalhe : '';
+  if(c) caixa.dataset.estado = c.estado; else delete caixa.dataset.estado;
+}
 window.addEventListener('message', ev=>{
   if(ev.origin !== location.origin) return;
   if(!rastreamentoFrame || ev.source !== rastreamentoFrame.contentWindow) return;
   const d = ev.data;
-  if(!d || typeof d !== 'object' || d.tipo !== 'rastreamento-rota' || !RASTREAMENTO_ROTAS.includes(d.rota)) return;
+  if(!d || typeof d !== 'object') return;
+  if(d.tipo === 'rastreamento-conexao'){
+    if(!RASTREAMENTO_ESTADOS.includes(d.estado) || typeof d.rotulo !== 'string' || typeof d.detalhe !== 'string') return;
+    mostrarConexaoRastreamento({ estado: d.estado, rotulo: d.rotulo.slice(0, 40), detalhe: d.detalhe.slice(0, 160) });
+    return;
+  }
+  if(d.tipo !== 'rastreamento-rota' || !RASTREAMENTO_ROTAS.includes(d.rota)) return;
   rastreamentoRotaAtual = d.rota;
   destacarBotaoRastreamento();
 });
@@ -5216,6 +5234,7 @@ function descarregarRastreamento(){
   rastreamentoFrame = null;
   rastreamentoRotaAtual = RASTREAMENTO_ROTA_INICIAL;
   avisoRastreamento(null);
+  mostrarConexaoRastreamento(null);
 }
 
 /* =====================================================================
@@ -6361,8 +6380,10 @@ sb.auth.onAuthStateChange((event)=>{
 });
 
 </script>
-<!-- barra fina do rodapé: Módulo e Unidade, como no Locks AgTech (assets/barra-rodape.js) -->
+<!-- barra fina do rodapé: Módulo e Unidade, como no Locks AgTech (assets/barra-rodape.js); no Rastreamento, à
+     esquerda, se o módulo está recebendo as posições ao vivo (o módulo avisa por postMessage) -->
 <div class="barra-rodape" id="barra-rodape" hidden>
+  <div class="barra-status" id="barra-status" role="status" aria-live="polite" hidden><span class="barra-status-ponto" aria-hidden="true"></span><strong id="barra-status-rotulo"></strong><span class="barra-status-detalhe" id="barra-status-detalhe"></span></div>
   <div class="barra-grupo" id="barra-modulo" hidden>
     <span class="barra-rotulo" id="barra-modulo-rotulo">Módulo</span>
     <button type="button" class="barra-botao" id="barra-modulo-btn" aria-haspopup="menu" aria-expanded="false" aria-labelledby="barra-modulo-rotulo barra-modulo-nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="barra-modulo-nome"></span><svg class="barra-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -6374,6 +6395,6 @@ sb.auth.onAuthStateChange((event)=>{
     <div class="barra-lista" id="barra-unidade-lista" role="menu" aria-label="Trocar de unidade" hidden></div>
   </div>
 </div>
-<script src="assets/barra-rodape.js?v=202612031530"></script>
+<script src="assets/barra-rodape.js?v=202612031700"></script>
 </body>
 </html>

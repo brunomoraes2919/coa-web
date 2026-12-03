@@ -312,6 +312,21 @@ tbody tr:hover { background: #fbfaf8 !important; }
 .barra-lista button:hover, .barra-lista button:focus-visible { background: var(--locks-afundado); outline: none; }
 .barra-lista button[aria-checked="true"] { background: #e5f1ec; color: var(--locks-verde); font-weight: 600; }
 
+/* Rastreamento: a conexão com o servidor do Tracker, à esquerda (Módulo continua à direita). Verde piscando = ao
+   vivo; âmbar parado = conectando, caiu ou falta login. O detalhe inteiro fica no title. */
+.barra-status {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto;
+  font-size: 12px; color: var(--locks-tinta-2);
+}
+.barra-status[hidden] { display: none; }
+.barra-status strong { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #8a5300; }
+.barra-status-ponto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--locks-ambar); }
+.barra-status-detalhe { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-status[data-estado="open"] strong { color: var(--locks-verde); }
+.barra-status[data-estado="open"] .barra-status-ponto { background: #1f9d55; animation: barra-status-piscar 1.4s ease-in-out infinite; }
+@keyframes barra-status-piscar { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .barra-status[data-estado="open"] .barra-status-ponto { animation: none; } }
+
 /* reserva a altura da barra: telas com módulo em iframe (altura da janela) e páginas que rolam */
 @media (min-width: 901px) {
   .app[class*="modo-"] main { height: calc(100vh - var(--barra-altura)) !important; height: calc(100dvh - var(--barra-altura)) !important; }
@@ -325,7 +340,7 @@ tbody tr:hover { background: #fbfaf8 !important; }
 #sat-avisos { bottom: calc(18px + var(--barra-altura)) !important; }
 @media (max-width: 480px) {
   .barra-rodape { gap: 8px; justify-content: space-between; }
-  .barra-rotulo { display: none; }
+  .barra-rotulo, .barra-status-detalhe { display: none; }
   .barra-botao { max-width: 46vw; }
   .barra-lista { width: min(248px, calc(100vw - 24px)); }
   #barra-modulo .barra-lista { right: auto; left: 0; }

@@ -57,7 +57,21 @@ test('rastreamento: as duas CSP liberam o WebSocket do Tracker no connect-src, e
     const fontes = csp(c)['connect-src'].split(/\s+/)
     assert.ok(fontes.includes(TRACKER_WSS), c)
     assert.deepEqual(fontes.filter((f) => /^wss?:/.test(f)).sort(), ['wss://34-28-129-150.sslip.io', 'wss://pkaxbitsqxjxjlwnhjhd.supabase.co'], c)
-    assert.ok(fontes.includes('https://server.arcgisonline.com'), c) // fundo de satélite da Esri
+    assert.ok(fontes.includes('https://server.arcgisonline.com'), c) // nomes e fundos claro/escuro da Esri
+  }
+})
+
+// Satélite do Rastreamento: o do Google (mt0-3.google.com), igual à plataforma — escolha do Bruno em 03/12/2026. O 2D
+// (Leaflet) pede por <img> e o 3D (MapLibre) por fetch: img-src e connect-src, nas duas CSP. Nenhum outro Google.
+const GOOGLE_SATELITE = ['https://mt0.google.com', 'https://mt1.google.com', 'https://mt2.google.com', 'https://mt3.google.com']
+
+test('rastreamento: as duas CSP liberam o satélite do Google no img-src e no connect-src, e nenhum outro Google', () => {
+  for (const c of ['/index.html', '/rastreamento/index.html', '/painel/index.html']) {
+    for (const diretiva of ['img-src', 'connect-src']) {
+      const fontes = csp(c)[diretiva].split(/\s+/)
+      for (const g of GOOGLE_SATELITE) assert.ok(fontes.includes(g), `${c} ${diretiva} ${g}`)
+      assert.deepEqual(fontes.filter((f) => /google/.test(f)).sort(), GOOGLE_SATELITE, `${c} ${diretiva}`)
+    }
   }
 })
 

@@ -1,5 +1,5 @@
 /* =====================================================================
-   COA WEB — barra fina do rodapé (Módulo e Unidade), como a do Locks AgTech
+   COA WEB — barra fina do rodapé (Módulo e Unidade; no Rastreamento, também o "AO VIVO"), como a do Locks AgTech
    Fica por cima de tudo na casca: na tela inicial só com a Unidade; dentro de um módulo, com os dois. A fazenda
    continua sendo o #sb-fazenda (escondido por CSS): a barra só muda o valor dele e dispara o `change`, e todo o
    resto do site segue lendo de lá. Trocar de módulo faz o mesmo caminho do usuário: volta à tela inicial e clica
@@ -52,6 +52,9 @@
     const shell = $('app-shell').classList;
     const semUnidade = !select.options.length || (noModulo && (shell.contains('modo-controle') || shell.contains('modo-rastreamento')));
     $('barra-unidade').hidden = semUnidade;
+    // a conexão do Rastreamento com o servidor do Tracker (o index.html preenche quando o módulo avisa)
+    const status = $('barra-status');
+    if (status) status.hidden = !(noModulo && shell.contains('modo-rastreamento') && status.dataset.estado);
     const o = select.selectedOptions[0];
     $('barra-unidade-nome').textContent = o ? o.textContent : '';
   }
@@ -129,6 +132,7 @@
   const vigia = new MutationObserver(sincronizar);
   ['login-screen', 'categoria-screen', 'app-shell'].forEach((id) => vigia.observe($(id), { attributes: true, attributeFilter: ['style', 'class'] }));
   vigia.observe(select, { childList: true });
+  if ($('barra-status')) vigia.observe($('barra-status'), { attributes: true, attributeFilter: ['data-estado'] });
   select.addEventListener('change', sincronizar);
   sincronizar();
 })();
