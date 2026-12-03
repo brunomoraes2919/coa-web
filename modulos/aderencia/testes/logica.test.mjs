@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 
 const L = createRequire(import.meta.url)('../../../aderencia/logica.js');
 
@@ -162,4 +163,14 @@ test('dias ativos contam desde o cadastro; ações em outras tabelas contam como
   const ana = r.usuarios.find((u) => u.id === 'a'); // cadastrada em 01/09: vale o período inteiro
   assert.deepEqual([ana.diasPossiveis, ana.desdeCadastro], [30, false]);
   assert.ok(L.csvUsuarios(r).split('\r\n')[0].includes('Dias possíveis'));
+});
+
+test('toda categoria do COA WEB tem nome na Aderência (o cartão novo não aparece como chave crua)', () => {
+  const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+  const bloco = /const CATEGORIAS = \[([\s\S]*?)\];/.exec(html);
+  assert.ok(bloco, 'não achei a constante CATEGORIAS no index.html');
+  const chaves = [...bloco[1].matchAll(/chave:'([a-z_]+)'/g)].map((m) => m[1]);
+  assert.ok(chaves.includes('rastreamento'), 'a categoria rastreamento está no index.html');
+  for (const c of chaves) assert.ok(L.NOMES_MODULO[c], 'sem nome na Aderência: ' + c);
+  assert.equal(L.nomeModulo('rastreamento'), 'Rastreamento');
 });

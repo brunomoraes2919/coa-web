@@ -19,7 +19,7 @@
   const NOMES_MODULO = {
     algodao: 'Algodão', mecanizadas: 'Mecanizadas', mapas: 'Mapas', acompanhamento: 'Operacional', sat: 'Locks SAT',
     previsao: 'Previsão do Tempo', chuva: 'Chuva por talhão', validacao: 'Validação PIMS', controle: 'Controle Técnico',
-    painel: 'Montagens de Painel', aderencia: 'Aderência de utilização', administracao: 'Administração de usuários',
+    painel: 'Montagens de Painel', rastreamento: 'Rastreamento', aderencia: 'Aderência de utilização', administracao: 'Administração de usuários',
   };
   const NOMES_PEDIDO = { plantio: 'Atualizar plantio', chuva: 'Chuva via integração', boletins: 'Boletins do PIMS', validacao: 'Atualizar validação', car: 'Buscar nas bases (CAR)', chuva_talhao: 'Atualizar chuva por talhão' };
   const nomeModulo = (m) => (m ? NOMES_MODULO[m] || m : 'Tela inicial');

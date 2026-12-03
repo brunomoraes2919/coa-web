@@ -8,7 +8,7 @@ const V = lerVercel()
 const regrasComCsp = (c) => regrasDoCaminho(c, V).filter((r) => r.headers.some((h) => h.key === 'Content-Security-Policy'))
 const diretivas = (csp) => Object.fromEntries(csp.split(';').map((d) => d.trim()).filter(Boolean).map((d) => { const [k, ...v] = d.split(/\s+/); return [k, v.join(' ')] }))
 const csp = (c) => diretivas(cabecalhosDoCaminho(c, V)['content-security-policy'])
-const FORA = ['/', '/index.html', '/previsao/index.html', '/acompanhamento/index.html', '/api/gnss', '/api/conferir-site', '/painelx', '/assets/logo-coa-web.png']
+const FORA = ['/', '/index.html', '/previsao/index.html', '/acompanhamento/index.html', '/rastreamento/', '/rastreamento/index.html', '/rastreamento/assets/index-abc123.js', '/api/gnss', '/api/conferir-site', '/painelx', '/assets/logo-coa-web.png']
 const DENTRO = ['/painel', '/painel/', '/painel/index.html', '/painel/tv.js', '/painel/logica.js']
 
 test('fora do painel: uma regra de CSP só, com o frame-src de antes (só o widget do Windy)', () => {
@@ -46,4 +46,35 @@ test('o cache dos arquivos continua valendo dentro e fora do painel', () => {
   assert.match(cabecalhosDoCaminho('/assets/curiosidades.js', V)['cache-control'], /max-age=86400/)
   assert.match(cabecalhosDoCaminho('/painel/logo.png', V)['cache-control'], /max-age=86400/)
   assert.match(cabecalhosDoCaminho('/mapas/assets/index.js', V)['cache-control'], /immutable/)
+})
+
+// Rastreamento (rastreamento/index.html?embed=1): fala por WebSocket com o servidor do Tracker. A conexão sai da
+// página do COA WEB (o iframe é da mesma origem), então as duas CSP precisam liberar o endereço.
+const TRACKER_WSS = 'wss://34-28-129-150.sslip.io'
+
+test('rastreamento: as duas CSP liberam o WebSocket do Tracker no connect-src, e só ele a mais', () => {
+  for (const c of ['/index.html', '/rastreamento/index.html', '/painel/index.html']) {
+    const fontes = csp(c)['connect-src'].split(/\s+/)
+    assert.ok(fontes.includes(TRACKER_WSS), c)
+    assert.deepEqual(fontes.filter((f) => /^wss?:/.test(f)).sort(), ['wss://34-28-129-150.sslip.io', 'wss://pkaxbitsqxjxjlwnhjhd.supabase.co'], c)
+    assert.ok(fontes.includes('https://server.arcgisonline.com'), c) // fundo de satélite da Esri
+  }
+})
+
+// Os modelos 3D dos veículos (GLB comprimido) são abertos por um decodificador em WebAssembly: o script-src libera
+// compilar WebAssembly ('wasm-unsafe-eval'), mas continua sem 'unsafe-eval' (nada de eval/new Function em JavaScript).
+test('rastreamento: as duas CSP liberam WebAssembly e continuam sem unsafe-eval', () => {
+  for (const c of ['/index.html', '/rastreamento/index.html', '/painel/index.html']) {
+    const fontes = csp(c)['script-src'].split(/\s+/)
+    assert.ok(fontes.includes("'wasm-unsafe-eval'"), c)
+    assert.ok(!fontes.includes("'unsafe-eval'"), c)
+  }
+})
+
+test('rastreamento: os arquivos com hash do build ficam em cache imutável; o index.html e os modelos não', () => {
+  assert.match(cabecalhosDoCaminho('/rastreamento/assets/index-abc123.js', V)['cache-control'], /immutable/)
+  assert.match(cabecalhosDoCaminho('/sat/assets/index-abc123.js', V)['cache-control'], /immutable/)
+  assert.equal(cabecalhosDoCaminho('/rastreamento/index.html', V)['cache-control'], undefined)
+  assert.equal(cabecalhosDoCaminho('/rastreamento/moto.glb', V)['cache-control'], undefined)
+  assert.match(cabecalhosDoCaminho('/rastreamento/moto.webp', V)['cache-control'], /max-age=86400/)
 })
