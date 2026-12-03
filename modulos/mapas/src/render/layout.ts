@@ -11,6 +11,7 @@
  * for menor que isso (ex.: canvas em paisagem para uma composição em retrato), a página é reduzida
  * para caber e centralizada (modo de encaixe) em vez de sair cortada.
  */
+import type { QuadroGeo } from '../lib/geopdf';
 import { geomToXY, lonLatToMerc } from '../lib/projection';
 import type { MapExtent, Talhao } from '../lib/types';
 import { classesDoGrid, type ClassesGrid } from './classes';
@@ -151,7 +152,7 @@ export async function renderLayout(
   ctx: CanvasRenderingContext2D,
   inp: RenderInput,
   pxPorMm: number,
-): Promise<{ avisos: string[] }> {
+): Promise<{ avisos: string[]; quadros: QuadroGeo[] }> {
   const avisos: string[] = [];
   const comp = composicaoDe(inp);
   const folha = desenhoA3(comp.orientacao);
@@ -225,5 +226,15 @@ export async function renderLayout(
   } finally {
     ctx.restore();
   }
-  return { avisos };
+  // onde ficou cada quadro de mapa (mm da página real) e o que ele mostra (Web Mercator): o PDF georreferenciado usa
+  const quadros: QuadroGeo[] = vistas.map((v, i) => {
+    const [oeste, norte] = v.paraMerc(v.x, v.y);
+    const [leste, sul] = v.paraMerc(v.x + v.w, v.y + v.h);
+    return {
+      mm: { x: (v.x + ox) / pxPorMm, y: (v.y + oy) / pxPorMm, w: v.w / pxPorMm, h: v.h / pxPorMm },
+      merc: { oeste, sul, leste, norte },
+      nome: comp.quadros[i].titulo ?? 'Mapa',
+    };
+  });
+  return { avisos, quadros };
 }

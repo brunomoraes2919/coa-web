@@ -22,7 +22,7 @@ type Campos = Record<string, { sementes: string; populacao: string }>;
  * na tabela da legenda do mapa e na página Variedades da Revista do Operacional.
  */
 export default function CadastroPopulacao({ resumo, chaves, gravados, erroLeitura, onSalvo }: Props) {
-  const itens = useMemo(() => resumo.itens.filter((i) => i.chave), [resumo]);
+  const itens = useMemo(() => resumo.itens.filter((i) => i.chave && !i.naoPlantado), [resumo]);
   const [campos, setCampos] = useState<Campos>({});
   const [invalido, setInvalido] = useState<string | null>(null);
   /** mensagem ao lado do botão: erro (vermelho) ou resultado */

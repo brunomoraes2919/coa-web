@@ -227,7 +227,7 @@ export function novasSemNome(lista: readonly VariedadePims[]): Set<string> {
 
 /** Variedades do mapa (pela legenda) sem nome comercial, da maior área para a menor. */
 export function semNomeNoMapa(resumo: ResumoVariedades, comerciais: ReadonlyMap<string, string>): string[] {
-  return resumo.itens.filter((i) => i.chave && !comerciais.has(i.chave)).map((i) => i.nome);
+  return resumo.itens.filter((i) => i.chave && !i.naoPlantado && !comerciais.has(i.chave)).map((i) => i.nome);
 }
 
 /**

@@ -20,7 +20,7 @@ import '../components/editor/editor.css';
 import { aparenciaDoMapaSalvo, layoutPadrao } from '../lib/editor';
 import { editarTexto } from '../lib/editorRegras';
 import { fazendasDoCoa } from '../lib/embed';
-import { baixarArquivo, DPI_OPCOES, DPI_PADRAO, gerarCopiaHistorico, gerarPng, nomeArquivoMapa } from '../lib/exportar';
+import { baixarArquivo, DPI_OPCOES, DPI_PADRAO, gerarCopiaHistorico, gerarPdfGeo, gerarPng, nomeArquivoMapa } from '../lib/exportar';
 import { DPI_HISTORICO, identidadeMapa, type ModoSalvar } from '../lib/historico';
 import type { LayoutConfig, LayoutTextos, MapaSalvo, Palette } from '../lib/types';
 import { chavesPimsDoMapa, coresDasFeicoes, feicoesDoMapa, resumoDoMapaVariedade, resumoVariedades, semNomeNoMapa, textosAutomaticosVariedade } from '../lib/variedades';
@@ -105,7 +105,7 @@ export default function NovoMapaVariedade() {
   const renderInput: RenderInput | null = useMemo(() => {
     // mapa de variedade = fazenda e safra (sem safra não há plantio do PIMS: tudo sairia "Sem variedade")
     if (!safraId || !talhoesUsados.length || !resumo) return null;
-    const usadas = Object.fromEntries(resumo.itens.filter((i) => i.chave).map((i) => [i.chave, i.cor]));
+    const usadas = Object.fromEntries(resumo.itens.filter((i) => i.chave && !i.naoPlantado).map((i) => [i.chave, i.cor]));
     return {
       config: { ...aparencia, textos, setores, textosEditados: editados, coresVariedade: usadas },
       palette: PALETA_VAZIA,
@@ -159,6 +159,22 @@ export default function NovoMapaVariedade() {
     }
   };
 
+  /** PDF georreferenciado (Avenza Maps, QGIS): a mesma página do PNG, com as coordenadas de cada quadro do mapa. */
+  const baixarPdf = async () => {
+    if (!renderInput) return;
+    setErro(null);
+    setOcupado(`Gerando PDF georreferenciado em ${dpi} dpi…`);
+    try {
+      const { blob, avisos } = await gerarPdfGeo(renderInput, dpi, `${textos.titulo} - ${textos.fazenda} ${textos.safra}`.trim());
+      setAvisosRender(avisos);
+      baixarArquivo(blob, nomeArquivo.replace(/\.png$/, '.pdf'));
+    } catch (e) {
+      setErro(`Falha ao gerar o PDF: ${mensagemDeErro(e)}`);
+    } finally {
+      setOcupado(null);
+    }
+  };
+
   const salvar = async (modo: ModoSalvar) => {
     if (!renderInput || !resumo || !fazenda) return;
     setErro(null);
@@ -207,11 +223,11 @@ export default function NovoMapaVariedade() {
       <div className="pagina-cabecalho">
         <div>
           <h1>{id ? 'Editar mapa de variedade' : 'Novo mapa de variedade'}</h1>
-          <p className="subtitulo">Plantio do PIMS → cada talhão na cor da sua variedade → layout COA em PNG</p>
+          <p className="subtitulo">Plantio do PIMS → cada talhão na cor da sua variedade → layout COA em PNG ou PDF georreferenciado</p>
         </div>
         <div className="linha">
-          <label className="linha" title={`Resolução do PNG baixado (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
-            <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))} aria-label="Resolução do PNG baixado">
+          <label className="linha" title={`Resolução do PNG e do PDF baixados (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
+            <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))} aria-label="Resolução do PNG e do PDF baixados">
               {DPI_OPCOES.map((d) => (
                 <option key={d} value={d}>
                   {d} dpi{d === DPI_PADRAO ? ' (padrão)' : ''}
@@ -233,6 +249,15 @@ export default function NovoMapaVariedade() {
               Salvar no histórico
             </button>
           )}
+          <button
+            type="button"
+            className="botao"
+            disabled={!pronto}
+            title={dicaBotoes ?? 'PDF com as coordenadas do mapa: abre no Avenza Maps (mostra onde você está no talhão), no QGIS e no Acrobat'}
+            onClick={() => void baixarPdf()}
+          >
+            Baixar PDF georreferenciado
+          </button>
           <button type="button" className="botao botao-primario" disabled={!pronto} title={dicaBotoes} onClick={() => void baixar()}>
             Baixar PNG
           </button>

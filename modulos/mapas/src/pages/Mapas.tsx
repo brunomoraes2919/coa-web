@@ -179,7 +179,7 @@ export default function Mapas({ tipo = 'chuva' }: { tipo?: TipoMapa }) {
                   </span>
                   <span className="suave">
                     {tipo === 'variedade'
-                      ? `${mapa.resumo.variedades?.itens.filter((i) => i.chave).length ?? 0} variedades · ${fmtAreaHa(mapa.resumo.variedades?.totalHa ?? 0)} ha`
+                      ? `${mapa.resumo.variedades?.itens.filter((i) => i.chave && !i.naoPlantado).length ?? 0} variedades · ${fmtAreaHa(mapa.resumo.variedades?.totalHa ?? 0)} ha`
                       : tipo === 'seca'
                         ? `Média ${mm(mapa.resumo.seca?.media ?? NaN)} dias sem chuva${mapa.resumo.seca?.maior !== null && mapa.resumo.seca?.maior !== undefined ? ` · maior ${mapa.resumo.seca.maior}` : ''}`
                         : `Média ${mm(mapa.resumo.geral.media)} mm${mapa.resumo.plantado ? ` · plantado ${mm(mapa.resumo.plantado.media)} mm` : ''}`}

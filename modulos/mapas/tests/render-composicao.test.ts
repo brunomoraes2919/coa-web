@@ -427,6 +427,6 @@ describe('renderLayout (fumaça, contexto falso)', () => {
     await renderLayout(certo.ctx, inp, 2);
     expect(certo.textos).toEqual(expect.arrayContaining(['MAPA DE PRECIPITAÇÃO', 'Safra', 'SOJA 26/27', 'N']));
     const paisagem = ctxFalso(420 * 2, 297 * 2);
-    await expect(renderLayout(paisagem.ctx, inp, 2)).resolves.toEqual({ avisos: [] });
+    await expect(renderLayout(paisagem.ctx, inp, 2)).resolves.toMatchObject({ avisos: [] });
   });
 });

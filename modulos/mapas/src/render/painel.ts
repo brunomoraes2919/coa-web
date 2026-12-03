@@ -57,7 +57,7 @@ export function itensInformacao(inp: RenderInput): ParInfo[] {
         { rotulo: 'Safra', valor: t.safra },
         { rotulo: 'Fonte', valor: t.fonte },
         { rotulo: r.fonte === 'pims' ? 'Área plantada' : 'Área total', valor: `${fmtAreaHa(r.totalHa)} ha` },
-        { rotulo: 'Variedades', valor: String(r.itens.filter((i) => i.chave).length) },
+        { rotulo: 'Variedades', valor: String(r.itens.filter((i) => i.chave && !i.naoPlantado).length) },
         { rotulo: 'Talhões', valor: t.talhoes },
         { rotulo: 'Setor', valor: t.setor },
         { rotulo: 'Plantio', valor: pims ? `PIMS ${pims}` : '' },

@@ -1,7 +1,11 @@
 import { paginaDe, renderLayout, type RenderInput } from '../render';
 import { dpiPermitido, limitesDoAparelho } from './aparelho';
 import { DPI_HISTORICO, QUALIDADE_JPEG_HISTORICO, tamanhoMiniatura } from './historico';
+import { montarGeoPdf, type QuadroGeo } from './geopdf';
 import { definirDpiPng } from './pngDpi';
+
+/** qualidade do JPEG dentro do PDF georreferenciado (nítido para texto e linhas, bem menor que o PNG) */
+const QUALIDADE_JPEG_PDF = 0.9;
 
 export const DPI_OPCOES = [150, 300, 600] as const;
 export const DPI_PADRAO = 300;
@@ -9,6 +13,8 @@ export const DPI_PADRAO = 300;
 export interface Renderizado {
   canvas: HTMLCanvasElement;
   avisos: string[];
+  /** onde ficou cada quadro de mapa e o que ele mostra (PDF georreferenciado) */
+  quadros: QuadroGeo[];
 }
 
 /** Libera a memória de um canvas que não será mais usado (canvases grandes pesam centenas de MB). */
@@ -36,8 +42,8 @@ export async function renderizarPagina(inp: RenderInput, pxPorMm: number): Promi
   const { w, h } = paginaDe(inp);
   const { canvas, ctx } = novoCanvas(w * pxPorMm, h * pxPorMm);
   try {
-    const { avisos } = await renderLayout(ctx, inp, pxPorMm);
-    return { canvas, avisos };
+    const { avisos, quadros } = await renderLayout(ctx, inp, pxPorMm);
+    return { canvas, avisos, quadros };
   } catch (e) {
     liberarCanvas(canvas);
     throw e;
@@ -87,6 +93,31 @@ export async function gerarPng(
       blob,
       dpi,
       avisos: dpi < dpiPedido ? [...avisos, `Neste aparelho o PNG saiu em ${dpi} dpi (o máximo que ele consegue gerar); no computador sai em ${dpiPedido} dpi.`] : avisos,
+    };
+  } finally {
+    liberarCanvas(canvas);
+  }
+}
+
+/**
+ * PDF georreferenciado da página (abre no Avenza Maps, QGIS e Acrobat com as coordenadas de cada quadro de mapa): a
+ * mesma página do PNG, em JPEG de alta qualidade, no dpi pedido (limitado ao que o aparelho desenha).
+ */
+export async function gerarPdfGeo(
+  inp: RenderInput,
+  dpiPedido: number = DPI_PADRAO,
+  titulo = 'Mapa COA',
+  maxPixels: number = limitesDoAparelho().maxPixelsCanvas,
+): Promise<{ blob: Blob; avisos: string[]; dpi: number }> {
+  const dpi = dpiPermitido(dpiPedido, paginaDe(inp), maxPixels);
+  const { canvas, avisos, quadros } = await renderizarPagina(inp, dpi / 25.4);
+  try {
+    const jpeg = new Uint8Array(await (await paraBlob(canvas, 'image/jpeg', QUALIDADE_JPEG_PDF)).arrayBuffer());
+    const bytes = montarGeoPdf({ jpeg, larguraPx: canvas.width, alturaPx: canvas.height, pagina: paginaDe(inp), quadros, titulo });
+    return {
+      blob: new Blob([bytes], { type: 'application/pdf' }),
+      dpi,
+      avisos: dpi < dpiPedido ? [...avisos, `Neste aparelho o PDF saiu em ${dpi} dpi (o máximo que ele consegue gerar); no computador sai em ${dpiPedido} dpi.`] : avisos,
     };
   } finally {
     liberarCanvas(canvas);
