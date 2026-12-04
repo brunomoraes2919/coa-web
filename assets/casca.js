@@ -3322,7 +3322,8 @@ function descarregarPainel(){
    - módulo → COA: { tipo:'rastreamento-conexao', estado:'open'|'connecting'|'closed', rotulo, detalhe } a cada
      mudança da conexão com o servidor do Tracker: vira o "AO VIVO" à esquerda da barra do rodapé (#barra-status).
    ===================================================================== */
-const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','alertas','ranking'];
+// 'cercas' é o botão Cadastros (só consulta); as outras abas dele (veículos, motoristas...) também avisam 'cercas'
+const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','alertas','cercas','ranking'];
 const RASTREAMENTO_ROTA_INICIAL = 'dashboard';
 let rastreamentoFrame = null;   // iframe #rastreamento-frame (criado na primeira entrada; removido ao sair)
 let rastreamentoGeracao = 0;    // muda a cada abertura e descarga: a conferência que chega atrasada não cria o iframe
