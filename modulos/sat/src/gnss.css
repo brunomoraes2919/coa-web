@@ -254,3 +254,21 @@
   .gnss-kv, .gnss-cards { grid-template-columns: 1fr; }
   .gnss-selo-conexao { display: none; }
 }
+
+/* ==================================================================
+   Revisão de dezembro de 2026 — movimento (escala da casca: 120/200/320 ms; respeita "reduzir movimento")
+   ================================================================== */
+.gnss-pagina { animation: gnss-entrar 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes gnss-entrar { from { opacity: 0; transform: translateY(6px); } }
+.gnss-card { animation: gnss-entrar 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; transition: box-shadow 0.2s, border-color 0.12s; }
+.gnss-card:nth-child(2) { animation-delay: 40ms; }
+.gnss-card:nth-child(3) { animation-delay: 80ms; }
+.gnss-card:nth-child(n + 4) { animation-delay: 120ms; }
+.gnss-card:hover { box-shadow: 0 10px 24px -16px rgba(27, 32, 30, 0.25); }
+.gnss-btn { transition: background-color 0.12s, border-color 0.12s, transform 0.12s; }
+.gnss-btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 60ms; }
+.gnss-btn:focus-visible { outline: 2px solid var(--verde-claro, #007564); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .gnss-pagina, .gnss-card { animation: none; }
+  .gnss-btn:active:not(:disabled) { transform: none; }
+}

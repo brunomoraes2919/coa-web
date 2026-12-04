@@ -366,3 +366,23 @@ tbody tr:hover { background: #fbfaf8 !important; }
 @media (max-width: 900px) {
   .rail-voltar { align-self: center; margin: 0; padding: 8px 4px; color: var(--locks-sobre-verde); font-size: 13px; min-height: 36px; }
 }
+
+/* ------------------------------------------------------------------
+   Revisão de dezembro de 2026 — login
+   ------------------------------------------------------------------ */
+/* aviso de Caps Lock, logo abaixo da senha */
+.login-caps { margin: -6px 0 10px; font-size: 12.5px; color: #8a5a00; display: flex; align-items: center; gap: 6px; animation: plat-surgir-subindo var(--mov-rapida) var(--mov-saida); }
+.login-caps::before { content: '⇪'; font-size: 13px; }
+.login-caps[hidden] { display: none; }
+/* o erro entra suave, não pisca */
+.login-erro:not(:empty) { animation: plat-surgir-subindo var(--mov-media) var(--mov-saida); }
+/* recusado: o cartão balança de leve, como um "não" */
+@keyframes login-nao { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.login-card.login-recusado { animation: login-nao .36s var(--mov-padrao); }
+/* entrando: o botão mostra que está trabalhando */
+#btn-entrar.carregando { cursor: progress; opacity: .92; }
+#btn-entrar.carregando .login-seta { animation: login-seta-vai .9s var(--mov-padrao) infinite; }
+@keyframes login-seta-vai { 0% { transform: translateX(0); opacity: 1; } 60% { transform: translateX(6px); opacity: 0; } 61% { transform: translateX(-6px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .login-card.login-recusado, #btn-entrar.carregando .login-seta, .login-caps, .login-erro:not(:empty) { animation: none; }
+}

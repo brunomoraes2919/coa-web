@@ -408,3 +408,36 @@ ol.passos li { margin-bottom: 4px; }
 .tabela-car td small { font-weight: 400; color: var(--texto-suave); }
 .tabela-car tr.inicio-grupo td { border-top: 2px solid var(--borda); }
 .notas-car { margin: 0; padding-left: 18px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 3px; }
+
+/* ==================================================================
+   Revisão de dezembro de 2026 — movimento (a mesma escala da casca: 120/200/320 ms)
+   ================================================================== */
+.pagina { animation: mapas-entrar 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes mapas-entrar { from { opacity: 0; transform: translateY(6px); } }
+@keyframes mapas-surgir { from { opacity: 0; transform: translateY(8px); } }
+
+/* cartões da tela inicial: entram em sequência e sobem um pouco ao passar o mouse */
+.inicio-card { transition: border-color 0.12s, background-color 0.12s, transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.2s; animation: mapas-surgir 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.inicio-card:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(27, 32, 30, 0.04), 0 10px 24px -14px rgba(27, 32, 30, 0.22); }
+.inicio-card:active { transform: translateY(0) scale(0.99); transition-duration: 60ms; }
+.inicio section:nth-of-type(2) .inicio-card { animation-delay: 40ms; }
+.inicio section:nth-of-type(3) .inicio-card { animation-delay: 80ms; }
+.inicio section:nth-of-type(4) .inicio-card { animation-delay: 120ms; }
+.inicio section:nth-of-type(n + 5) .inicio-card { animation-delay: 160ms; }
+
+/* botões: afundam de leve no clique */
+.botao { transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.12s; }
+.botao:active:not(:disabled) { transform: scale(0.98); transition-duration: 60ms; }
+
+/* cartões do editor e do histórico */
+.mapa-cartao { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.2s; }
+.mapa-cartao:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(27, 32, 30, 0.22); }
+
+/* avisos entram descendo um pouco */
+.aviso { animation: mapas-entrar 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina, .inicio-card, .aviso { animation: none; }
+  .inicio-card:hover, .mapa-cartao:hover { transform: none; }
+  .botao:active:not(:disabled), .inicio-card:active { transform: none; }
+}

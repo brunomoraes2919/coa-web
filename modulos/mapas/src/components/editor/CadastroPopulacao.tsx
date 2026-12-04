@@ -80,7 +80,7 @@ export default function CadastroPopulacao({ resumo, chaves, gravados, erroLeitur
   return (
     <details className="cadastro-populacao" open={aberto} onToggle={(e) => setAberto(e.currentTarget.open)}>
       <summary>
-        Sementes e população
+        Plantas e população
         <span className="suave">{cadastradas ? ` · ${cadastradas} de ${itens.length} variedades cadastradas` : ' · nenhuma cadastrada'}</span>
       </summary>
       {!chaves ? (

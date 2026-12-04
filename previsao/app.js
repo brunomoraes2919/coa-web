@@ -37,7 +37,7 @@
   const ESPERA_SINAL_MS = 25000;
 
   const $ = (id) => document.getElementById(id);
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* aba aberta: #benchmark no endereço ou ?vista=benchmark (a casca abre assim); senão o mapa. O Modo TV (?tv=1)
      é só do mapa. Lê a URL direto: a constante PARAMS só é criada mais abaixo no arquivo. */

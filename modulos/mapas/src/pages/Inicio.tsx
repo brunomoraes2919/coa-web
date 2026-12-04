@@ -158,7 +158,7 @@ export default function Inicio() {
     {
       para: '/variedades/novo',
       titulo: 'Novo mapa de variedade',
-      texto: 'Talhões pela variedade plantada no PIMS, com área, nome comercial, sementes por metro e população.',
+      texto: 'Talhões pela variedade plantada no PIMS, com a área plantada no PIMS, nome comercial, plantas por metro, população e PDF georreferenciado.',
       icone: ICONES.novo,
       rodape: null,
     },

@@ -8,6 +8,9 @@
 # scripts SQL do banco (rodados à mão no SQL Editor do Supabase)
 /supabase/
 /.github/
+.gitignore
+.vercelignore
+.nojekyll
 /.superpowers/
 
 # em qualquer pasta

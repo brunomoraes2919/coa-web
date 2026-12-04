@@ -8,7 +8,7 @@
 
   const B = window.PrevisaoBenchmark;
   const $ = (id) => document.getElementById(id);
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PERIODOS = [['30d', 'Últimos 30 dias'], ['60d', 'Últimos 60 dias'], ['90d', 'Últimos 90 dias'], ['safra', 'Safra']];
   const fmtMm = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
   // eixo dos gráficos: até 2 casas (com 1 casa, uma escala de 0 a 0,1 repetiria o rótulo 0)

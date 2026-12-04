@@ -27,7 +27,7 @@
   const DIAS_GRAFICO = 30;
 
   const $ = (id) => document.getElementById(id);
-  const esc = (t) => String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (t) => String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, um, varios) => (n === 1 ? um : varios);
 
   const estado = {
@@ -1202,7 +1202,7 @@
   }
 
   window.addEventListener('message', (ev) => {
-    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.origin !== location.origin || ev.source !== window.parent || !ev.data) return;
     if (ev.data.tipo === 'chuva-vista' && ['mapa', 'diario', 'pics'].indexOf(ev.data.vista) >= 0) { mostrarVista(ev.data.vista); return; }
     if (ev.data.tipo !== 'coa-fazenda') return;
     coaFazenda = { id: ev.data.id, nome: ev.data.nome };
