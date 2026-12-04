@@ -74,7 +74,7 @@ const coaLoader = (()=>{
   function visivel(){ return !el.hidden; }
   return { mostrar, esconder, visivel };
 })();
-let categoriaAtual = null; // 'algodao' | 'mecanizadas' | 'administracao' | 'mapas' | 'acompanhamento' | 'sat' | 'previsao' | 'chuva' | 'validacao' | 'controle' | 'painel' | 'rastreamento' | 'aderencia'
+let categoriaAtual = null; // 'algodao' | 'mecanizadas' | 'administracao' | 'mapas' | 'acompanhamento' | 'sat' | 'previsao' | 'chuva' | 'validacao' | 'controle' | 'rastreamento' | 'aderencia'
 /* categorias que o administrador libera por usuário (tabela usuario_categorias). Só o ADMINISTRADOR+ vê todas
    sem liberação (ver podeCategoria); o administrador comum vê as que foram liberadas a ele. */
 const CATEGORIAS = [
@@ -87,7 +87,6 @@ const CATEGORIAS = [
   { chave:'chuva', nome:'Chuva por talhão', card:'card-chuva' },
   { chave:'validacao', nome:'Validação PIMS', card:'card-validacao' },
   { chave:'controle', nome:'Controle Técnico', card:'card-controle' },
-  { chave:'painel', nome:'Montagens de Painel', card:'card-painel' },
   { chave:'rastreamento', nome:'Rastreamento', card:'card-rastreamento' },
 ];
 // Lista das categorias liberadas para quem está logado. null só em um caso: a tabela usuario_categorias não
@@ -244,7 +243,6 @@ const titulos = {
   chuva:['Chuva por talhão','Chuva da ZEUS em cada talhão'], // o cabeçalho de verdade é o do módulo
   validacao:['Validação PIMS','Ordens de serviço por coordenador, áreas e depósitos'],
   controle:['Controle Técnico','Suas ordens, apontamentos e estoque do depósito'],
-  painel:['Montagens de Painel','O que a TV do COA mostra, quadro por quadro'], // o cabeçalho de verdade é o do módulo
   rastreamento:['Rastreamento','Veículos ao vivo, histórico e relatórios, somente leitura'], // o cabeçalho de verdade é o do módulo
   aderencia:['Aderência de utilização','Quem usa a plataforma, em que unidade e quanto'], // o cabeçalho de verdade é o do módulo
 };
@@ -256,7 +254,6 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     else if(btn.dataset.sat) irParaSat(btn.dataset.sat);
     else if(btn.dataset.previsao) irParaPrevisao(btn.dataset.previsao);
     else if(btn.dataset.chuva) irParaChuva(btn.dataset.chuva);
-    else if(btn.dataset.page === 'painel') irParaPainel();
     else if(btn.dataset.rastreamento) irParaRastreamento(btn.dataset.rastreamento);
     else if(btn.dataset.page === 'aderencia') irParaAderencia();
     else if(btn.dataset.valid) irParaValidacao(btn.dataset.valid);
@@ -276,7 +273,6 @@ function irPara(pagina){
   document.getElementById('app-shell').classList.toggle('modo-chuva', pagina==='chuva');
   document.getElementById('app-shell').classList.toggle('modo-validacao', pagina==='validacao');
   document.getElementById('app-shell').classList.toggle('modo-controle', pagina==='controle');
-  document.getElementById('app-shell').classList.toggle('modo-painel', pagina==='painel');
   document.getElementById('app-shell').classList.toggle('modo-rastreamento', pagina==='rastreamento');
   document.getElementById('app-shell').classList.toggle('modo-aderencia', pagina==='aderencia');
   renderTudo();
@@ -3175,7 +3171,6 @@ function entrarAcompanhamento(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -3259,7 +3254,7 @@ function irParaChuva(vista){
 function entrarChuva(){
   if(!podeCategoria('chuva')){ mostrarCategoriaScreen(); return; }
   categoriaAtual = 'chuva';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-validacao','nav-controle','nav-painel','nav-rastreamento']
+  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-validacao','nav-controle','nav-rastreamento']
     .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
   document.getElementById('nav-chuva').style.display = '';
   document.getElementById('categoria-screen').style.display = 'none';
@@ -3288,43 +3283,6 @@ window.addEventListener('message', ev=>{
   chuvaVista = d.vista;
   if(document.querySelector('.page.active')?.dataset.page === 'chuva') destacarBotaoChuva();
 });
-
-/* =====================================================================
-   MONTAGENS DE PAINEL — módulo num iframe da mesma origem
-   (painel/index.html?embed=1; a sessão do Supabase é a mesma do COA WEB). O módulo não usa a fazenda do menu
-   lateral: cada página posta num quadro mostra as fazendas dela. A TV abre em aba própria
-   (painel/index.html?tv=1) pelo botão "Abrir na TV" do módulo.
-   ===================================================================== */
-let painelFrame = null;      // iframe #painel-frame (criado na primeira entrada; removido ao sair)
-function irParaPainel(){
-  irPara('painel');
-  if(painelFrame) return;
-  const frame = document.createElement('iframe');
-  frame.id = 'painel-frame';
-  frame.title = 'Montagens de Painel';
-  frame.addEventListener('load', ()=>{ if(frame === painelFrame) coaLoader.esconder(); });
-  coaLoader.mostrar('Abrindo as Montagens de Painel', true);
-  frame.src = 'painel/index.html?embed=1';
-  painelFrame = frame;
-  document.querySelector('.page[data-page="painel"]').appendChild(frame);
-}
-function entrarPainel(){
-  if(!podeCategoria('painel')){ mostrarCategoriaScreen(); return; }
-  categoriaAtual = 'painel';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-controle','nav-rastreamento']
-    .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
-  document.getElementById('nav-painel').style.display = '';
-  document.getElementById('categoria-screen').style.display = 'none';
-  document.getElementById('app-shell').style.display = '';
-  irParaPainel(); // 1ª entrada: cria o iframe; depois mantém o módulo onde estava
-}
-function descarregarPainel(){
-  if(painelFrame){
-    painelFrame.src = 'about:blank';
-    painelFrame.remove();
-  }
-  painelFrame = null;
-}
 
 /* =====================================================================
    RASTREAMENTO — veículos ao vivo, histórico e relatórios, SOMENTE LEITURA, num iframe da mesma origem
@@ -3505,7 +3463,7 @@ async function irParaRastreamento(rota){
 function entrarRastreamento(){
   if(!podeCategoria('rastreamento')){ mostrarCategoriaScreen(); return; }
   categoriaAtual = 'rastreamento';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-controle','nav-painel','nav-aderencia']
+  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-controle','nav-aderencia']
     .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
   document.getElementById('nav-rastreamento').style.display = '';
   document.getElementById('categoria-screen').style.display = 'none';
@@ -3549,7 +3507,7 @@ function irParaAderencia(){
 function entrarAderencia(){
   if(!sessao || sessao.perfil !== 'admin'){ mostrarCategoriaScreen(); return; }
   categoriaAtual = 'aderencia';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-controle','nav-painel','nav-rastreamento']
+  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-controle','nav-rastreamento']
     .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
   document.getElementById('nav-aderencia').style.display = '';
   document.getElementById('categoria-screen').style.display = 'none';
@@ -3605,7 +3563,7 @@ document.querySelector('.categoria-cards').addEventListener('click', e=>{
 document.querySelectorAll('.nav-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const doModulo = btn.dataset.rota || btn.dataset.acomp || btn.dataset.sat || btn.dataset.previsao || btn.dataset.chuva || btn.dataset.valid || btn.dataset.ctrl
-      || ['painel','rastreamento','aderencia','mapas','acompanhamento','sat','previsao','chuva','validacao','controle'].includes(btn.dataset.page);
+      || ['rastreamento','aderencia','mapas','acompanhamento','sat','previsao','chuva','validacao','controle'].includes(btn.dataset.page);
     if(!doModulo && window.coaUso) window.coaUso.registrar('pagina', btn.textContent);
   });
 });
@@ -3689,7 +3647,6 @@ function entrarPrevisao(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -3774,7 +3731,7 @@ function irParaValidacao(vista){
 function entrarValidacao(){
   if(!podeCategoria('validacao')){ mostrarCategoriaScreen(); return; }
   categoriaAtual = 'validacao';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-controle','nav-painel','nav-rastreamento']
+  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-controle','nav-rastreamento']
     .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
   document.getElementById('nav-validacao').style.display = '';
   document.getElementById('categoria-screen').style.display = 'none';
@@ -3859,7 +3816,7 @@ function irParaControle(vista){
 function entrarControle(){
   if(!podeCategoria('controle')){ mostrarCategoriaScreen(); return; }
   categoriaAtual = 'controle';
-  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-painel','nav-rastreamento']
+  ['nav-algodao','nav-mecanizadas','nav-administracao','nav-mapas','nav-acompanhamento','nav-sat','nav-previsao','nav-chuva','nav-validacao','nav-rastreamento']
     .forEach(id=>{ document.getElementById(id).style.display = 'none'; });
   document.getElementById('nav-controle').style.display = '';
   document.getElementById('categoria-screen').style.display = 'none';
@@ -3972,7 +3929,6 @@ function entrarSat(rota){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -4450,7 +4406,6 @@ function entrarAlgodao(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -4469,7 +4424,6 @@ function entrarMecanizadas(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -4488,7 +4442,6 @@ function entrarAdministracao(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -4507,7 +4460,6 @@ function entrarMapas(){
   document.getElementById('nav-validacao').style.display = 'none';
   document.getElementById('nav-controle').style.display = 'none';
   document.getElementById('nav-chuva').style.display = 'none';
-  document.getElementById('nav-painel').style.display = 'none';
   document.getElementById('nav-rastreamento').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = '';
@@ -4524,7 +4476,6 @@ document.getElementById('card-previsao').addEventListener('click', entrarPrevisa
 document.getElementById('card-chuva').addEventListener('click', entrarChuva);
 document.getElementById('card-validacao').addEventListener('click', entrarValidacao);
 document.getElementById('card-controle').addEventListener('click', entrarControle);
-document.getElementById('card-painel').addEventListener('click', entrarPainel);
 document.getElementById('card-rastreamento').addEventListener('click', entrarRastreamento);
 document.getElementById('btn-sair-categoria').addEventListener('click', sair);
 document.getElementById('card-aderencia').addEventListener('click', entrarAderencia);
@@ -4605,7 +4556,6 @@ async function sair(){
   descarregarChuva();
   descarregarValidacao();
   descarregarControle();
-  descarregarPainel();
   descarregarRastreamento();
   descarregarAderencia();
   if(canalRealtime){ sb.removeChannel(canalRealtime); canalRealtime = null; }
@@ -4709,6 +4659,6 @@ sb.auth.onAuthStateChange((event)=>{
   // saiu (aqui, em outra aba, ou a sessão foi encerrada no servidor) com alguém logado nesta página: recarrega,
   // para nenhum dado ficar na memória nem no HTML. Sem ninguém logado (tela de entrada) não recarrega.
   if(event === 'SIGNED_OUT' && sessao){ recarregarAposSair(); return; }
-  if(event === 'SIGNED_OUT'){ categoriasDoUsuario = []; categoriasFalhou = false; descarregarMapas(); descarregarAcomp(); descarregarSat(); descarregarPrevisao(); descarregarChuva(); descarregarValidacao(); descarregarControle(); descarregarPainel(); descarregarRastreamento(); descarregarAderencia(); mostrarTelaLogin(); }
+  if(event === 'SIGNED_OUT'){ categoriasDoUsuario = []; categoriasFalhou = false; descarregarMapas(); descarregarAcomp(); descarregarSat(); descarregarPrevisao(); descarregarChuva(); descarregarValidacao(); descarregarControle(); descarregarRastreamento(); descarregarAderencia(); mostrarTelaLogin(); }
 });
 

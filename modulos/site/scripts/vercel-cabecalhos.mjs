@@ -1,5 +1,5 @@
 // Cabeçalhos que a Vercel manda para um caminho, lidos do vercel.json da raiz. Usado pelo teste das regras
-// (modulos/painel/testes/vercel.test.mjs) e pelo servidor local do painel (a TV local recebe o mesmo CSP).
+// (modulos/site/testes/vercel.test.mjs).
 // Só entende o que o vercel.json usa: texto fixo, "(.*)", alternativas "(a|b)", grupo opcional "(/.*)?" e
 // "(?!...)". Esses padrões do path-to-regexp da Vercel valem igual como expressão regular.
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ export function lerVercel() {
   return JSON.parse(readFileSync(VERCEL, 'utf8'));
 }
 
-/** Regras de "headers" do vercel.json que valem para o caminho (ex.: "/painel/index.html"). */
+/** Regras de "headers" do vercel.json que valem para o caminho (ex.: "/index.html"). */
 export function regrasDoCaminho(caminho, vercel = lerVercel()) {
   return vercel.headers.filter((r) => new RegExp('^' + r.source + '$').test(caminho));
 }

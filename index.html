@@ -743,8 +743,8 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
   .app.modo-mapas .topbar, .app.modo-sat .topbar{display:none;}
 }
 /* Acompanhamento, Previsão do Tempo e Validação PIMS trazem o próprio cabeçalho (título + filtros numa barra só): o da casca sai sempre */
-.app.modo-acomp .topbar, .app.modo-previsao .topbar, .app.modo-validacao .topbar, .app.modo-controle .topbar, .app.modo-chuva .topbar, .app.modo-painel .topbar, .app.modo-rastreamento .topbar{display:none;}
-.app.modo-acomp main, .app.modo-previsao main, .app.modo-validacao main, .app.modo-controle main, .app.modo-chuva main, .app.modo-painel main, .app.modo-rastreamento main{padding-top:0;}
+.app.modo-acomp .topbar, .app.modo-previsao .topbar, .app.modo-validacao .topbar, .app.modo-controle .topbar, .app.modo-chuva .topbar, .app.modo-rastreamento .topbar{display:none;}
+.app.modo-acomp main, .app.modo-previsao main, .app.modo-validacao main, .app.modo-controle main, .app.modo-chuva main, .app.modo-rastreamento main{padding-top:0;}
 /* toque: campos com letra de 16px não disparam o zoom automático do iPhone ao focar */
 @media (max-width:900px) and (pointer:coarse){
   input, select, textarea{font-size:16px;}
@@ -867,23 +867,6 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
   .app.modo-aderencia .page[data-page="aderencia"].active{margin:0 -18px -18px;}
 }
 @media (max-width:640px){ .app.modo-aderencia .page[data-page="aderencia"].active{margin:0 -14px -14px;} }
-/* ---------- categoria MONTAGENS DE PAINEL: módulo num iframe (painel/index.html?embed=1) ---------- */
-.app.modo-painel{min-height:0;}
-.app.modo-painel main{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
-.app.modo-painel .page[data-page="painel"].active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -34px -60px;}
-#painel-frame{display:block;flex:1 1 auto;width:100%;min-height:0;border:0;background:var(--fundo);}
-@media (max-width:900px){
-  .app.modo-painel{display:flex;flex-direction:column;height:100vh;height:100dvh;}
-  .app.modo-painel .sidebar{flex:none;}
-  .app.modo-painel main{flex:1 1 auto;min-height:0;height:auto;}
-  .app.modo-painel .page[data-page="painel"].active{margin:0 -18px -18px;}
-}
-@media (max-width:640px){
-  .app.modo-painel .page[data-page="painel"].active{margin:0 -14px -14px;}
-}
-@media (max-width:480px){
-  .app.modo-painel .page[data-page="painel"].active{margin:0 -12px -12px;}
-}
 /* ---------- categoria RASTREAMENTO: módulo num iframe (rastreamento/index.html?embed=1) ---------- */
 .app.modo-rastreamento{min-height:0;}
 .app.modo-rastreamento main{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
@@ -1070,10 +1053,6 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7"/><path d="m16.5 17 2 2 3.5-4"/><circle cx="18.5" cy="6.5" r="2"/></svg>
         <span>Controle Técnico</span><small class="categoria-card-desc">Suas ordens, apontamentos e estoque do depósito</small>
       </button>
-      <button class="categoria-card" id="card-painel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 4v13M2.5 10.5H12"/><path d="M8 20.5h8"/></svg>
-        <span>Montagens de Painel</span><small class="categoria-card-desc">O que a TV do COA mostra, quadro por quadro</small>
-      </button>
       <button class="categoria-card" id="card-rastreamento">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.5s-4-3.6-4-7a4 4 0 0 1 8 0c0 3.4-4 7-4 7Z"/><circle cx="16.5" cy="6.5" r="1.4"/><circle cx="5" cy="8" r="1.6"/><path d="M5 9.6V16a3 3 0 0 0 3 3h5.5a3 3 0 0 0 3-3v-1"/></svg>
         <span>Rastreamento</span><small class="categoria-card-desc">Veículos ao vivo, histórico e relatórios, somente leitura</small>
@@ -1126,7 +1105,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
         <li><b>Operacional e Mapas:</b> o botão Atualizar busca o plantio e a colheita de todas as fazendas.</li>
         <li><b>Validação PIMS e Controle Técnico:</b> o Atualizar busca só a unidade que está na tela, mais rápido.</li>
         <li><b>Chuva por talhão:</b> ganhou o botão Atualizar.</li>
-        <li><b>TVs do Operacional</b> (e das Montagens de Painel): pedem a atualização sozinhas, de hora em hora, enquanto estão ligadas.</li>
+        <li><b>TVs do Operacional</b>: pedem a atualização sozinhas, de hora em hora, enquanto estão ligadas.</li>
         <li>Toda vez que você entrar numa dessas telas aparece um aviso com o horário dos dados e o botão <b>Atualizar agora</b>: atualize antes de tirar um relatório.</li>
       </ul>
     </div>
@@ -1283,12 +1262,6 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
       <div class="nav-eyebrow">Aderência de utilização</div>
       <nav>
         <button class="nav-btn" data-page="aderencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 16v-3M10.5 16V9M15 16v-5M19.5 16V6"/></svg>Painel de uso</button>
-      </nav>
-    </div>
-    <div id="nav-painel" style="display:none">
-      <div class="nav-eyebrow">Montagens de Painel</div>
-      <nav>
-        <button class="nav-btn" data-page="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 4v13M2.5 10.5H12"/><path d="M8 20.5h8"/></svg>Montagens</button>
       </nav>
     </div>
     <div id="nav-rastreamento" style="display:none">
@@ -1769,7 +1742,6 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
     <section class="page" data-page="sat"></section>
     <section class="page" data-page="previsao"></section>
     <section class="page" data-page="chuva"></section>
-    <section class="page" data-page="painel"></section>
     <section class="page" data-page="rastreamento"></section>
     <section class="page" data-page="aderencia"></section>
     <section class="page" data-page="validacao"></section>
@@ -1810,7 +1782,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 
 <div id="sat-avisos"></div>
 
-<script src="assets/casca.js?v=202612041400"></script>
+<script src="assets/casca.js?v=202612041800"></script>
 <!-- barra fina do rodapé: Módulo e Unidade, como no Locks AgTech (assets/barra-rodape.js); no Rastreamento, à
      esquerda, se o módulo está recebendo as posições ao vivo (o módulo avisa por postMessage) -->
 <div class="barra-rodape" id="barra-rodape" hidden>

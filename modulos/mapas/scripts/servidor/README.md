@@ -17,7 +17,7 @@ O que a VM **baixa sozinha**, a cada hora, são outros três arquivos, da pasta 
 
 - o timer de hora em hora continua igual na VM (nada a mudar lá), mas `sincronizar-plantio.mjs` só faz alguma coisa **às 6h de Cuiabá**: o cadastro de variedades e a foto do benchmark da previsão (que precisa de uma por dia e só sai a partir das 6h, quando a ZEUS já publicou). **Às 12h** ele confere no Supabase se faltou alguma foto de hoje (ZEUS incompleta, fonte fora do ar) e só então completa. Nas outras horas ele escreve no registro `rotina automática: nada a fazer nesta hora` e termina;
 - tudo o mais vem de pedido, pelo `atender-pedidos.mjs`: o "Atualizar" do Operacional e do Mapas (plantio e Operacional, todas as fazendas), o da Validação PIMS e do Controle Técnico (**só a unidade da tela**), o da Chuva por talhão (tabela `chuva_talhao_pedidos`, script `supabase/0034`; relê também os limites da ZEUS, se têm mais de 24 h, e a situação da ZEUS), a chuva do Mapa de chuva (que também atualiza a situação da ZEUS), os boletins e o CAR;
-- as TVs do Operacional (e as das Montagens de Painel, que mostram o Operacional) pedem o "Atualizar" sozinhas de hora em hora enquanto estão ligadas; pedidos com menos de 5 min da última leitura são respondidos com os dados já gravados;
+- as TVs do Operacional pedem o "Atualizar" sozinhas de hora em hora enquanto estão ligadas; pedidos com menos de 5 min da última leitura são respondidos com os dados já gravados;
 - cada consulta ao Agrovex vai para o registro com o tempo e o número de linhas (`MCP PIMS · ordens de serviço: 4210 ms, 812 linhas.`), para medir a carga;
 - para rodar a rotina completa de antes, à mão: `COA_ROTINA_COMPLETA=1` no ambiente do comando.
 
