@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>COA WEB · Centro de Operações Agrícolas</title>
 <link rel="icon" type="image/png" href="mapas/favicon.png">
+<!-- Os js/css de assets/ não têm hash no nome. O vercel.json manda o navegador conferir cada um no servidor a
+     cada abertura (max-age=0, must-revalidate): arquivo igual volta 304, sem baixar de novo; arquivo mudado vem novo.
+     O ?v= (AAAAMMDDHHMM) é só um reforço: ao mudar um desses arquivos, troque o ?v= dele aqui e nas outras páginas que
+     o carregam (grep "assets/<arquivo>?v="). Teste que trava isso: modulos/mapas/tests/casca-cache.test.ts -->
 <link rel="stylesheet" href="assets/coa-loader.css?v=202612040300">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1806,7 +1810,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 
 <div id="sat-avisos"></div>
 
-<script src="assets/casca.js?v=202612040300"></script>
+<script src="assets/casca.js?v=202612040850"></script>
 <!-- barra fina do rodapé: Módulo e Unidade, como no Locks AgTech (assets/barra-rodape.js); no Rastreamento, à
      esquerda, se o módulo está recebendo as posições ao vivo (o módulo avisa por postMessage) -->
 <div class="barra-rodape" id="barra-rodape" hidden>
