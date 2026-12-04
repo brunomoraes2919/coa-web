@@ -53,6 +53,10 @@ button, select { font: inherit; color: inherit; }
 }
 .campo-select select:hover { border-color: #AAB8AE; }
 .barra-acoes { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+/* os dois grupos de ações ficam juntos na mesma linha (o segundo não empurra para a linha de baixo) */
+.barra-acoes + .barra-acoes { margin-left: 0; }
+/* em telas médias o Centralizar vira só o ícone (o nome continua no title) */
+@media (max-width: 1520px) { #btn-centralizar span { display: none; } #btn-centralizar { padding: 0 10px; } }
 .botao-acao {
   height: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: var(--raio-p);
   border: 1px solid #CBD5CE; background: #fff; color: var(--verde-teal); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;

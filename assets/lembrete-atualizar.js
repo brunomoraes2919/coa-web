@@ -23,16 +23,21 @@
   var RECENTE_MIN = 10;
 
   var CSS = [
-    '.lembrete-atualizar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 34px 0;padding:10px 12px 10px 14px;',
-    'border-radius:8px;border:1px solid #EFD39A;background:#FBF0DB;color:#5C3D00;font-size:13.5px;line-height:1.45;}',
+    '.lembrete-atualizar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 34px 0;padding:7px 8px 7px 12px;',
+    'border-radius:10px;border:1px solid #EFD39A;background:#FCF4E4;color:#5C3D00;font-size:13px;line-height:1.45;',
+    'animation:lembrete-entrar .24s cubic-bezier(.2,.8,.3,1) both;}',
+    '@keyframes lembrete-entrar{from{opacity:0;transform:translateY(-4px);}}',
     '.lembrete-atualizar[hidden]{display:none;}',
-    '.lembrete-atualizar.recente{border-color:#BFDCCB;background:#E9F4EE;color:#1E4D36;}',
-    '.lembrete-atualizar .lembrete-icone{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
+    '.lembrete-atualizar.recente{border-color:#D3E6DC;background:#F1F8F4;color:#1E4D36;}',
+    '.lembrete-atualizar .lembrete-icone{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;}',
     '.lembrete-atualizar .lembrete-texto{flex:1 1 260px;min-width:0;}',
     '.lembrete-atualizar .lembrete-texto b{font-weight:600;}',
-    '.lembrete-atualizar .lembrete-botao{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:6px;border:0;',
-    'background:#0C5A50;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}',
-    '.lembrete-atualizar .lembrete-botao:hover{background:#103632;}',
+    '.lembrete-atualizar .lembrete-botao{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:7px;border:0;',
+    'background:#00594F;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;',
+    'transition:background-color .12s ease,transform .12s ease;}',
+    '.lembrete-atualizar .lembrete-botao:hover{background:#007564;}',
+    '.lembrete-atualizar .lembrete-botao:active:not(:disabled){transform:scale(.97);}',
+    '.lembrete-atualizar .lembrete-botao:focus-visible,.lembrete-atualizar .lembrete-fechar:focus-visible{outline:2px solid #007564;outline-offset:2px;}',
     '.lembrete-atualizar .lembrete-botao:disabled{opacity:.6;cursor:default;}',
     '.lembrete-atualizar .lembrete-botao svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}',
     '.lembrete-atualizar .lembrete-botao:disabled svg{animation:lembrete-girar 1s linear infinite;}',
@@ -41,6 +46,7 @@
     '.lembrete-atualizar .lembrete-fechar:hover{opacity:1;background:rgba(0,0,0,.06);}',
     '@media (max-width:900px){.lembrete-atualizar{margin:10px 14px 0;}}',
     '@media (max-width:640px){.lembrete-atualizar .lembrete-botao{flex:1 1 auto;justify-content:center;}}',
+    '@media (prefers-reduced-motion:reduce){.lembrete-atualizar{animation:none;}.lembrete-atualizar .lembrete-botao:disabled svg{animation:none;}}',
   ].join('');
 
   function estilo() {
@@ -81,7 +87,7 @@
     el.className = 'lembrete-atualizar';
     el.setAttribute('role', 'status');
     el.hidden = true;
-    el.appendChild(icone('lembrete-icone', ['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z']));
+    el.appendChild(icone('lembrete-icone', ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2']));
     var texto = document.createElement('div');
     texto.className = 'lembrete-texto';
     el.appendChild(texto);
@@ -116,10 +122,12 @@
         return;
       }
       var idade = Date.now() - t.getTime();
+      var recente = idade < RECENTE_MIN * 60000;
       b.textContent = 'Dados ' + op.fonte + (det ? ' ' + det : '') + ' de ' + dataHora(t) + ' (' + haQuanto(idade) + ').';
       texto.appendChild(b);
-      texto.appendChild(document.createTextNode(' Os dados só mudam quando alguém clica em Atualizar: antes de tirar um relatório, atualize para ter o dado mais recente.'));
-      el.classList.toggle('recente', idade < RECENTE_MIN * 60000);
+      // recente: só o horário; mais antigo: o porquê de atualizar, em uma frase
+      if (!recente) texto.appendChild(document.createTextNode(' Antes de tirar um relatório, clique em Atualizar: os dados só mudam quando alguém atualiza.'));
+      el.classList.toggle('recente', recente);
     }
 
     function mostrar() {

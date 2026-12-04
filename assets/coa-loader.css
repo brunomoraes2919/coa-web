@@ -51,7 +51,9 @@
 .coa-loader-texto i:nth-child(4){animation-delay:.4s;}
 /* erro: o logo para de se montar e a mensagem fica em evidência */
 .coa-loader.erro .coa-loader-logo, .coa-loader.erro .coa-loader-parte, .coa-loader.erro .coa-loader-brilho, .coa-loader.erro .coa-loader-brilho-fundo{animation:none; opacity:1; clip-path:none; transform:none; filter:none;}
-.coa-loader.erro .coa-loader-brilho{display:none;}
+.coa-loader.erro .coa-loader-brilho, .coa-loader.erro .coa-loader-brilho-fundo{display:none;}
+/* o erro aparece com uma entrada curta, para chamar o olho sem assustar */
+.coa-loader.erro .coa-loader-texto{animation:coaErro .32s cubic-bezier(.2,.8,.3,1) both;}
 .coa-loader.erro .coa-loader-texto{text-transform:none; letter-spacing:0; font-size:13.5px; font-weight:500; text-align:center; max-width:46ch; line-height:1.5; color:#B3261E;}
 .coa-loader.erro .coa-loader-texto i{display:none;}
 
@@ -62,8 +64,10 @@
 @keyframes coaBrilho{0%,47%{background-position:200% 0; opacity:0;} 50%{opacity:1;} 66%{background-position:-100% 0; opacity:1;} 67%,100%{background-position:-100% 0; opacity:0;}}
 @keyframes coaSaida{0%,76%{opacity:1; transform:scale(1);} 94%,100%{opacity:0; transform:scale(.965);}}
 @keyframes coaHalo{0%,10%{opacity:0; transform:translate(-50%,-50%) scale(.7);} 45%{opacity:1; transform:translate(-50%,-50%) scale(1);} 76%{opacity:1;} 94%,100%{opacity:0; transform:translate(-50%,-50%) scale(.9);}}
+@keyframes coaErro{from{opacity:0; transform:translateY(4px);}}
 @keyframes coaPonto{0%,100%{opacity:.15;} 40%{opacity:1;}}
 @media (prefers-reduced-motion: reduce){
   .coa-loader-logo, .coa-loader-parte, .coa-loader-brilho-fundo, .coa-loader-texto i{animation:none !important; opacity:1; clip-path:none; transform:none; filter:none;}
-  .coa-loader-brilho{display:none;}
+  .coa-loader-brilho, .coa-loader-brilho-fundo{display:none;}
+  .coa-loader.erro .coa-loader-texto{animation:none;}
 }

@@ -949,6 +949,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 .sat-aviso-fechar{all:unset;cursor:pointer;padding:0 4px;font-size:18px;line-height:1;color:var(--texto-suave);}
 </style>
 <link rel="stylesheet" href="assets/tema-locks.css?v=202610300100">
+<script src="assets/movimento.js?v=202612040100" defer></script>
 <link rel="stylesheet" href="assets/casca-locks.css?v=202612031700">
 </head>
 <body>
@@ -989,8 +990,9 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
         <input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password">
         <button type="button" class="login-olho" id="login-olho" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
-      <div class="login-erro" id="login-erro"></div>
-      <button class="btn" id="btn-entrar" style="width:100%;justify-content:center;margin-top:2px">Entrar na plataforma<svg class="login-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="login-caps" id="login-caps" hidden role="status">Caps Lock ligado: a senha diferencia maiúsculas de minúsculas.</p>
+      <div class="login-erro" id="login-erro" role="alert" aria-live="assertive"></div>
+      <button class="btn" id="btn-entrar" style="width:100%;justify-content:center;margin-top:2px"><span class="btn-entrar-texto">Entrar na plataforma</span><svg class="login-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="login-dica">Esqueceu a senha ou ainda não tem acesso? Fale com o administrador do COA WEB.</p>
     </div>
     <div class="login-assinatura no-claro"><span>By:</span><img src="assets/locks-agtech-lab-branca.png" alt="Locks AgTech Lab"><span class="login-assinatura-breve">Em breve</span></div>
@@ -1037,11 +1039,11 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
       </button>
       <button class="categoria-card" id="card-mapas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
-        <span>Mapas</span><small class="categoria-card-desc">Mapa de chuva por talhão e cadastro de shapes</small>
+        <span>Mapas</span><small class="categoria-card-desc">Chuva, variedade, dias sem chuva e CAR, em PNG ou PDF georreferenciado</small>
       </button>
       <button class="categoria-card" id="card-acompanhamento">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/><path d="m4 9 5-4 5 3 6-5"/></svg>
-        <span>Operacional</span><small class="categoria-card-desc">Plantio e colheita em andamento, metas e safras</small>
+        <span>Operacional</span><small class="categoria-card-desc">Plantio e colheita do PIMS: ritmo, metas, mapa e revista</small>
       </button>
       <button class="categoria-card" id="card-sat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 9.5 5 5"/><rect x="9.2" y="8.5" width="5.6" height="7" rx="1" transform="rotate(-45 12 12)"/><path d="m7.6 11.4-3.2-3.2 2.8-2.8 3.2 3.2M16.4 12.6l3.2 3.2-2.8 2.8-3.2-3.2"/><path d="M4.5 16a3.5 3.5 0 0 0 3.5 3.5M2.5 16A5.5 5.5 0 0 0 8 21.5"/></svg>
@@ -1050,7 +1052,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
       </button>
       <button class="categoria-card" id="card-previsao">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 9.6a3.5 3.5 0 0 1 .5 6.9"/><path d="M8.5 19.5l1-2M12 21l1-2M15.5 19.5l1-2"/></svg>
-        <span>Previsão do Tempo</span><small class="categoria-card-desc">Mapa do Windy com os limites das fazendas</small>
+        <span>Previsão do Tempo</span><small class="categoria-card-desc">Windy sobre os limites das fazendas, comparativo e relatório</small>
       </button>
       <button class="categoria-card" id="card-chuva">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.6 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2-5.4 5-9Z"/><path d="M9.8 13.5a2.3 2.3 0 0 0 2.2 2.3"/><path d="M4 20.5h16"/></svg>
@@ -1058,7 +1060,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
       </button>
       <button class="categoria-card" id="card-validacao">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9z"/><path d="M9 5H6.5A1.5 1.5 0 0 0 5 6.5v12A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 17.5 5H15"/><path d="m8.8 13.2 2.3 2.3 4.2-4.600"/></svg>
-        <span>Validação PIMS</span><small class="categoria-card-desc">Ordens de serviço por coordenador, áreas e depósitos</small>
+        <span>Validação PIMS</span><small class="categoria-card-desc">Ordens, apontamentos, doses, boletins e saldo dos depósitos</small>
       </button>
       <button class="categoria-card" id="card-controle">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7"/><path d="m16.5 17 2 2 3.5-4"/><circle cx="18.5" cy="6.5" r="2"/></svg>
@@ -6240,23 +6242,63 @@ document.getElementById('btn-sair-categoria').addEventListener('click', sair);
 document.getElementById('card-aderencia').addEventListener('click', entrarAderencia);
 document.getElementById('btn-seguranca').addEventListener('click', ()=>document.getElementById('dlg-seguranca').showModal());
 document.getElementById('btn-outra-curiosidade').addEventListener('click', mostrarCuriosidade);
+['keydown', 'keyup'].forEach((tipo) => document.getElementById('login-senha').addEventListener(tipo, (e) => {
+  if(typeof e.getModifierState !== 'function') return;
+  document.getElementById('login-caps').hidden = !e.getModifierState('CapsLock');
+}));
+document.getElementById('login-senha').addEventListener('blur', () => { document.getElementById('login-caps').hidden = true; });
 
+/**
+ * A mensagem certa para cada falha do login. Senha errada e e-mail que não existe dão a MESMA resposta (não revela
+ * quem tem cadastro); serviço fora do ar, cota estourada ou falta de internet NÃO aparecem como "senha incorreta"
+ * (em 23/11/2026 o Supabase bloqueado por cota fez todo mundo achar que tinha errado a senha).
+ */
+function mensagemDoLogin(error){
+  const st = Number(error && error.status) || 0;
+  const msg = String((error && error.message) || '');
+  const codigo = String((error && (error.code || error.error_code)) || '');
+  if(/email not confirmed/i.test(msg) || codigo === 'email_not_confirmed'){
+    return 'Este e-mail ainda não foi confirmado. Peça ao administrador do COA WEB para liberar o acesso.';
+  }
+  if(st === 429 || /rate limit|too many/i.test(msg)){
+    return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  }
+  if(st === 400 || codigo === 'invalid_credentials' || /invalid login credentials/i.test(msg)){
+    return 'E-mail ou senha incorretos.';
+  }
+  if(!navigator.onLine || st === 0 || /fetch|network|failed to/i.test(msg)){
+    return 'Sem conexão com o COA WEB. Confira a internet e tente de novo.';
+  }
+  return 'O COA WEB está fora do ar no momento (o serviço não respondeu). Tente em alguns minutos ou avise o administrador.';
+}
+
+let entrando = false;
 async function tentarLogin(){
-  const email = document.getElementById('login-usuario').value.trim();
+  if(entrando) return; // Enter repetido não manda dois pedidos
+  const email = document.getElementById('login-usuario').value.trim().toLowerCase();
   const senha = document.getElementById('login-senha').value;
   const erroEl = document.getElementById('login-erro');
   const btn = document.getElementById('btn-entrar');
-  if(!email || !senha){ erroEl.textContent = 'Preencha e-mail e senha.'; return; }
+  const texto = btn.querySelector('.btn-entrar-texto') || btn;
+  if(!email || !senha){
+    erroEl.textContent = 'Preencha e-mail e senha.';
+    (email ? document.getElementById('login-senha') : document.getElementById('login-usuario')).focus();
+    return;
+  }
   erroEl.textContent = '';
-  btn.disabled = true; btn.textContent = 'Entrando…';
-  const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-  btn.disabled = false; btn.textContent = 'Entrar';
+  entrando = true;
+  btn.disabled = true; btn.classList.add('carregando'); btn.setAttribute('aria-busy', 'true'); texto.textContent = 'Entrando…';
+  let error = null;
+  try { ({ error } = await sb.auth.signInWithPassword({ email, password: senha })); }
+  catch(e){ error = { status: 0, message: String(e && e.message || e) }; }
+  entrando = false;
+  btn.disabled = false; btn.classList.remove('carregando'); btn.removeAttribute('aria-busy'); texto.textContent = 'Entrar na plataforma';
   if(error){
-    if(/email not confirmed/i.test(error.message)){
-      erroEl.textContent = 'Este e-mail ainda não foi confirmado. Peça para o administrador rodar a confirmação manual no Supabase.';
-    } else {
-      erroEl.textContent = 'E-mail ou senha incorretos.';
-    }
+    erroEl.textContent = mensagemDoLogin(error);
+    // o cartão balança de leve (como "não"): só com movimento liberado
+    const card = document.querySelector('.login-card');
+    if(card){ card.classList.remove('login-recusado'); void card.offsetWidth; card.classList.add('login-recusado'); }
+    if(error.status === 400) { const campo = document.getElementById('login-senha'); campo.select(); campo.focus(); }
     return;
   }
   coaLoader.mostrar('Entrando');
