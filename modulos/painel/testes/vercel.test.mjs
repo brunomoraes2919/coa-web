@@ -43,7 +43,11 @@ test('o painel recebe os mesmos cabeçalhos de segurança do resto do site', () 
 })
 
 test('o cache dos arquivos continua valendo dentro e fora do painel', () => {
-  assert.match(cabecalhosDoCaminho('/assets/curiosidades.js', V)['cache-control'], /max-age=86400/)
+  // desde ef9617b (04/12/2026) os js/css de assets/ são conferidos a cada abertura (304 se não mudaram), para
+  // ninguém ficar com o index.html novo e o casca.js velho; as imagens seguem com cache de 1 dia
+  assert.match(cabecalhosDoCaminho('/assets/curiosidades.js', V)['cache-control'], /max-age=0, must-revalidate/)
+  assert.match(cabecalhosDoCaminho('/assets/coa-loader.css', V)['cache-control'], /max-age=0, must-revalidate/)
+  assert.match(cabecalhosDoCaminho('/assets/logo-coa-web.png', V)['cache-control'], /max-age=86400/)
   assert.match(cabecalhosDoCaminho('/painel/logo.png', V)['cache-control'], /max-age=86400/)
   assert.match(cabecalhosDoCaminho('/mapas/assets/index.js', V)['cache-control'], /immutable/)
 })
