@@ -34,12 +34,14 @@ async function aguardarBiblioteca(nome){
   if(typeof window[nome] === 'undefined') throw new Error('A biblioteca "'+nome+'" ainda não carregou. Confira a conexão e tente de novo em instantes.');
 }
 /* "Carregando" do COA WEB (assets/coa-loader.css): aparece ao abrir o site e em cada espera (entrar, abrir um
-   módulo, sair). Fica no mínimo 1.300 ms na tela para o logo se montar uma vez, e some com um esmaecer curto.
-   Quem chama pode pedir outro mínimo (o Rastreamento pede menos nas trocas de tela, ver carregandoRastreamento);
-   vale o pedido de quem fez o loader aparecer. */
+   módulo, sair). Fica no mínimo 1.300 ms na tela e some com um esmaecer curto. Quem chama pode pedir outro mínimo
+   (o Rastreamento pede menos nas trocas de tela, ver carregandoRastreamento); vale o pedido de quem fez o loader
+   aparecer. Além do mínimo, nunca sai com o logo pela metade: espera a montagem (risco, C, O, A) terminar, contada
+   pela própria animação (na abertura do site o relógio da página começa antes de o logo aparecer). */
 const coaLoader = (()=>{
   const el = document.getElementById('coa-loader'), txt = document.getElementById('coa-loader-texto');
   const MINIMO_MS = 1300; // tempo para o logo se montar e brilhar uma vez
+  const MONTADO_MS = 1000; // fim da montagem do logo (assets/coa-loader.css: o "A" termina em 0,96 s)
   let desde = Date.now() - Math.round(performance.now()), timer = null; // o primeiro conta desde a abertura da página
   let minimo = MINIMO_MS;
   function mostrar(texto, claro, minimoMs){
@@ -52,11 +54,21 @@ const coaLoader = (()=>{
   function esconder(){
     if(el.hidden) return;
     clearTimeout(timer);
-    const resta = Math.max(0, minimo - (Date.now() - desde));
+    let resta = Math.max(0, minimo - (Date.now() - desde));
+    const t = tempoDoLogo();
+    if(t !== null) resta = Math.max(resta, Math.min(MONTADO_MS, minimo) - t);
     timer = setTimeout(()=>{
       el.classList.add('saindo');
-      timer = setTimeout(()=>{ el.hidden = true; el.classList.remove('saindo'); }, 260);
+      timer = setTimeout(()=>{ el.hidden = true; el.classList.remove('saindo', 'inicial'); }, 300);
     }, resta);
+  }
+  // há quanto tempo o logo está se montando (ms), pela animação da última letra; null se não dá para saber
+  function tempoDoLogo(){
+    const a = el.querySelector('.coa-loader-parte.a');
+    const an = a && a.getAnimations ? a.getAnimations()[0] : null;
+    if(!an || an.currentTime === null) return null;
+    if(an.playState === 'finished') return MONTADO_MS;
+    return Number(an.currentTime); // conta desde que o loader apareceu (inclui o atraso do "A")
   }
   // na tela (inclusive no esmaecer de saída: mostrar() de novo o segura)
   function visivel(){ return !el.hidden; }

@@ -9,7 +9,7 @@
      cada abertura (max-age=0, must-revalidate): arquivo igual volta 304, sem baixar de novo; arquivo mudado vem novo.
      O ?v= (AAAAMMDDHHMM) é só um reforço: ao mudar um desses arquivos, troque o ?v= dele aqui e nas outras páginas que
      o carregam (grep "assets/<arquivo>?v="). Teste que trava isso: modulos/mapas/tests/casca-cache.test.ts -->
-<link rel="stylesheet" href="assets/coa-loader.css?v=202612040300">
+<link rel="stylesheet" href="assets/coa-loader.css?v=202612041400">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
@@ -958,7 +958,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 </head>
 <body>
 
-<div class="coa-loader " id="coa-loader" role="status" aria-live="polite"><div class="coa-loader-caixa"><div class="coa-loader-logo"><i class="coa-loader-brilho-fundo"></i><i class="coa-loader-parte risco"></i><i class="coa-loader-parte c"></i><i class="coa-loader-parte o"></i><i class="coa-loader-parte a"></i><i class="coa-loader-brilho"></i></div><p class="coa-loader-texto"><span id="coa-loader-texto">Carregando</span><i>.</i><i>.</i><i>.</i></p></div></div>
+<div class="coa-loader inicial" id="coa-loader" role="status" aria-live="polite"><div class="coa-loader-caixa"><div class="coa-loader-logo"><i class="coa-loader-brilho-fundo"></i><i class="coa-loader-parte risco"></i><i class="coa-loader-parte c"></i><i class="coa-loader-parte o"></i><i class="coa-loader-parte a"></i><i class="coa-loader-brilho"></i></div><p class="coa-loader-texto"><span id="coa-loader-texto">Carregando</span><i>.</i><i>.</i><i>.</i></p></div></div>
 <div class="login-screen" id="login-screen">
   <aside class="login-painel">
     <img class="login-foto" src="assets/campo-login.webp" alt="" aria-hidden="true">
@@ -1810,7 +1810,7 @@ td.td-edit input[type=number]:focus, td.td-edit select:focus{border-color:var(--
 
 <div id="sat-avisos"></div>
 
-<script src="assets/casca.js?v=202612041100"></script>
+<script src="assets/casca.js?v=202612041400"></script>
 <!-- barra fina do rodapé: Módulo e Unidade, como no Locks AgTech (assets/barra-rodape.js); no Rastreamento, à
      esquerda, se o módulo está recebendo as posições ao vivo (o módulo avisa por postMessage) -->
 <div class="barra-rodape" id="barra-rodape" hidden>
