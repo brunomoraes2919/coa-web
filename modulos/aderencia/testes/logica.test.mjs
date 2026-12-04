@@ -166,11 +166,12 @@ test('dias ativos contam desde o cadastro; ações em outras tabelas contam como
 });
 
 test('toda categoria do COA WEB tem nome na Aderência (o cartão novo não aparece como chave crua)', () => {
-  const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+  // desde a revisão de dezembro o script da casca fica em assets/casca.js (a CSP não aceita script embutido)
+  const html = readFileSync(new URL('../../../assets/casca.js', import.meta.url), 'utf8');
   const bloco = /const CATEGORIAS = \[([\s\S]*?)\];/.exec(html);
-  assert.ok(bloco, 'não achei a constante CATEGORIAS no index.html');
+  assert.ok(bloco, 'não achei a constante CATEGORIAS em assets/casca.js');
   const chaves = [...bloco[1].matchAll(/chave:'([a-z_]+)'/g)].map((m) => m[1]);
-  assert.ok(chaves.includes('rastreamento'), 'a categoria rastreamento está no index.html');
+  assert.ok(chaves.includes('rastreamento'), 'a categoria rastreamento está em assets/casca.js');
   for (const c of chaves) assert.ok(L.NOMES_MODULO[c], 'sem nome na Aderência: ' + c);
   assert.equal(L.nomeModulo('rastreamento'), 'Rastreamento');
 });

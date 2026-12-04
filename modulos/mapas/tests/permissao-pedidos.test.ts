@@ -41,13 +41,14 @@ describe('unidadePimsDaFazenda (a mesma regra da tela de Mecanizadas)', () => {
     expect(unidadePimsDaFazenda(undefined)).toBeNull();
   });
 
-  // A unidade nova tem de entrar nos dois lugares (index.html e atender-pedidos.mjs): este teste avisa.
-  const html = resolve('../../index.html');
-  it.skipIf(!existsSync(html))('devolve o mesmo que a função do index.html', () => {
+  // A unidade nova tem de entrar nos dois lugares (casca do COA WEB e atender-pedidos.mjs): este teste avisa.
+  // Desde a revisão de dezembro o script da casca fica em assets/casca.js (a CSP não aceita script embutido).
+  const html = resolve('../../assets/casca.js');
+  it.skipIf(!existsSync(html))('devolve o mesmo que a função da casca (assets/casca.js)', () => {
     const texto = readFileSync(html, 'utf8');
     const funcao = (nome: string) => {
       const m = new RegExp(`function ${nome}\\([^)]*\\)\\{[\\s\\S]*?\\n\\}`).exec(texto);
-      if (!m) throw new Error(`Não achei a função ${nome} no index.html: a regra do servidor precisa ser conferida à mão.`);
+      if (!m) throw new Error(`Não achei a função ${nome} em assets/casca.js: a regra do servidor precisa ser conferida à mão.`);
       return m[0];
     };
     const daTela = new Function(`${funcao('normalizarTextoMec')}\n${funcao('unidadePimsDaFazenda')}\nreturn unidadePimsDaFazenda;`)() as (n: unknown) => string | null;
