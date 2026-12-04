@@ -47,10 +47,11 @@
     const atual = modulos().find((m) => m.chave === categoriaAtual);
     $('barra-modulo').hidden = !noModulo || naInicial;
     $('barra-modulo-nome').textContent = atual ? atual.nome : 'Módulos';
-    // no Controle Técnico quem manda é o depósito do usuário, não a fazenda; no Rastreamento é a frota inteira do
-    // servidor do Tracker, sem fazenda; sem fazenda liberada, não há o que escolher
+    // no Controle Técnico quem manda é o depósito do usuário, não a fazenda; sem fazenda liberada, não há o que
+    // escolher. O Rastreamento mostra a Unidade desde 04/12/2026, como os outros módulos (a frota e os cadastros
+    // são da unidade Dourado; com outra unidade, o módulo avisa que ali não há rastreamento).
     const shell = $('app-shell').classList;
-    const semUnidade = !select.options.length || (noModulo && (shell.contains('modo-controle') || shell.contains('modo-rastreamento')));
+    const semUnidade = !select.options.length || (noModulo && shell.contains('modo-controle'));
     $('barra-unidade').hidden = semUnidade;
     // a conexão do Rastreamento com o servidor do Tracker (o index.html preenche quando o módulo avisa)
     const status = $('barra-status');

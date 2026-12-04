@@ -34,28 +34,33 @@ async function aguardarBiblioteca(nome){
   if(typeof window[nome] === 'undefined') throw new Error('A biblioteca "'+nome+'" ainda não carregou. Confira a conexão e tente de novo em instantes.');
 }
 /* "Carregando" do COA WEB (assets/coa-loader.css): aparece ao abrir o site e em cada espera (entrar, abrir um
-   módulo, sair). Fica no mínimo 1.300 ms na tela para o logo se montar uma vez, e some com um esmaecer curto. */
+   módulo, sair). Fica no mínimo 1.300 ms na tela para o logo se montar uma vez, e some com um esmaecer curto.
+   Quem chama pode pedir outro mínimo (o Rastreamento pede menos nas trocas de tela, ver carregandoRastreamento);
+   vale o pedido de quem fez o loader aparecer. */
 const coaLoader = (()=>{
   const el = document.getElementById('coa-loader'), txt = document.getElementById('coa-loader-texto');
   const MINIMO_MS = 1300; // tempo para o logo se montar e brilhar uma vez
   let desde = Date.now() - Math.round(performance.now()), timer = null; // o primeiro conta desde a abertura da página
-  function mostrar(texto, claro){
+  let minimo = MINIMO_MS;
+  function mostrar(texto, claro, minimoMs){
     clearTimeout(timer);
     el.classList.remove('saindo');
     el.classList.toggle('claro', !!claro);
     txt.textContent = texto || 'Carregando';
-    if(el.hidden){ el.hidden = false; desde = Date.now(); }
+    if(el.hidden){ el.hidden = false; desde = Date.now(); minimo = Number.isFinite(minimoMs) ? minimoMs : MINIMO_MS; }
   }
   function esconder(){
     if(el.hidden) return;
     clearTimeout(timer);
-    const resta = Math.max(0, MINIMO_MS - (Date.now() - desde));
+    const resta = Math.max(0, minimo - (Date.now() - desde));
     timer = setTimeout(()=>{
       el.classList.add('saindo');
       timer = setTimeout(()=>{ el.hidden = true; el.classList.remove('saindo'); }, 260);
     }, resta);
   }
-  return { mostrar, esconder };
+  // na tela (inclusive no esmaecer de saída: mostrar() de novo o segura)
+  function visivel(){ return !el.hidden; }
+  return { mostrar, esconder, visivel };
 })();
 let categoriaAtual = null; // 'algodao' | 'mecanizadas' | 'administracao' | 'mapas' | 'acompanhamento' | 'sat' | 'previsao' | 'chuva' | 'validacao' | 'controle' | 'painel' | 'rastreamento' | 'aderencia'
 /* categorias que o administrador libera por usuário (tabela usuario_categorias). Só o ADMINISTRADOR+ vê todas
@@ -3313,7 +3318,9 @@ function descarregarPainel(){
    RASTREAMENTO — veículos ao vivo, histórico e relatórios, SOMENTE LEITURA, num iframe da mesma origem
    (rastreamento/index.html?embed=1; app Vite com HashRouter, compilado direto na pasta rastreamento/). O módulo
    usa a sessão do Supabase do COA WEB para falar com o servidor do Tracker (wss://34-28-129-150.sslip.io/coa), que
-   confere de novo a categoria 'rastreamento'. Não usa a fazenda do menu lateral. Enquanto a pasta rastreamento/
+   confere de novo a categoria 'rastreamento'. Desde 04/12/2026 recebe a unidade da barra do rodapé, como os outros
+   módulos: os veículos e os cadastros são todos da unidade Dourado, e com outra unidade o módulo avisa que ali
+   não há rastreamento (e oferece voltar para Dourado). Enquanto a pasta rastreamento/
    não estiver publicada, a tela avisa em vez de abrir uma página de erro dentro do quadro.
    Como no Locks SAT, o menu é o deste lado (o módulo, com ?embed=1, esconde o rail, o topo e a busca dele):
    - COA → módulo: o botão troca só o hash do iframe (#/locks-tracker/<rota>); o módulo não recarrega;
@@ -3321,6 +3328,11 @@ function descarregarPainel(){
      dentro do módulo), para destacar o botão certo. Só aceita mensagens da mesma origem vindas do próprio iframe.
    - módulo → COA: { tipo:'rastreamento-conexao', estado:'open'|'connecting'|'closed', rotulo, detalhe } a cada
      mudança da conexão com o servidor do Tracker: vira o "AO VIVO" à esquerda da barra do rodapé (#barra-status).
+   - módulo → COA: { tipo:'rastreamento-carregando', carregando:boolean, texto } enquanto a tela aberta ainda espera
+     os dados dela: o loader do COA fica na frente até chegarem (ver carregandoRastreamento).
+   - COA → módulo: { tipo:'coa-fazenda', id, nome } ao carregar o quadro e a cada troca da unidade (#sb-fazenda).
+   - módulo → COA: { tipo:'rastreamento-unidade', nome } pede a troca da unidade (botão "Ver a unidade Dourado"):
+     o mesmo caminho da barra do rodapé, e todos os módulos seguem.
    ===================================================================== */
 // 'cercas' é o botão Cadastros (só consulta); as outras abas dele (veículos, motoristas...) também avisam 'cercas'
 const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','alertas','cercas','ranking'];
@@ -3355,6 +3367,55 @@ function mostrarConexaoRastreamento(c){
   caixa.title = c ? c.detalhe : '';
   if(c) caixa.dataset.estado = c.estado; else delete caixa.dataset.estado;
 }
+/* "Carregando" das telas do módulo (pedido do Bruno em 04/12/2026: a Reprodução abria sem nenhum veículo para
+   escolher, e eles só apareciam depois). Cada tela avisa enquanto ainda não tem os dados dela, e o loader do COA
+   fica na frente até eles chegarem. Só aparece se a espera passar de 150 ms (troca rápida não pisca; mais que
+   isso e a tela que trava lendo os dados, como a de Cadastros com as 269 cercas, trava antes de o loader entrar),
+   fica no mínimo 700 ms (o 1,3 s da abertura seguraria demais uma troca de tela), sai 250 ms depois do último
+   "pronto" (a tela seguinte pode segurar de novo sem piscar) e nunca passa de 15 s: o loader cobre o site
+   inteiro, menu incluso. Antes do load do quadro, quem esconde é o load (irParaRastreamento). */
+const RASTREAMENTO_LOADER_ATRASO_MS = 150, RASTREAMENTO_LOADER_MINIMO_MS = 700, RASTREAMENTO_LOADER_SOLTA_MS = 250, RASTREAMENTO_LOADER_TETO_MS = 15000;
+let rastreamentoCarregando = false;    // o módulo avisou que a tela aberta ainda espera os dados
+let rastreamentoQuadroPronto = false;  // o iframe já disparou o load
+let rastreamentoLoaderTimers = [];
+function limparLoaderRastreamento(){
+  rastreamentoLoaderTimers.forEach(clearTimeout);
+  rastreamentoLoaderTimers = [];
+}
+function carregandoRastreamento(sim, texto){
+  limparLoaderRastreamento();
+  rastreamentoCarregando = sim;
+  if(!sim){
+    rastreamentoLoaderTimers.push(setTimeout(()=>{
+      if(!rastreamentoCarregando && rastreamentoQuadroPronto) coaLoader.esconder();
+    }, RASTREAMENTO_LOADER_SOLTA_MS));
+    return;
+  }
+  const mostrar = ()=>{ if(rastreamentoCarregando && categoriaAtual === 'rastreamento') coaLoader.mostrar(texto, true, RASTREAMENTO_LOADER_MINIMO_MS); };
+  if(coaLoader.visivel()) mostrar();
+  else rastreamentoLoaderTimers.push(setTimeout(mostrar, RASTREAMENTO_LOADER_ATRASO_MS));
+  rastreamentoLoaderTimers.push(setTimeout(()=>{ rastreamentoCarregando = false; coaLoader.esconder(); }, RASTREAMENTO_LOADER_TETO_MS));
+}
+// unidade da barra do rodapé → módulo (o mesmo formato que os Mapas recebem)
+function enviarFazendaRastreamento(){
+  if(!rastreamentoFrame || !rastreamentoQuadroPronto || !rastreamentoFrame.contentWindow) return;
+  const f = fazendaCoaParaMapas();
+  try{
+    rastreamentoFrame.contentWindow.postMessage({ tipo:'coa-fazenda', id:f.id, nome:f.nome }, location.origin);
+  }catch(e){ console.warn('RASTREAMENTO: não foi possível avisar a unidade ao módulo', e); }
+}
+document.getElementById('sb-fazenda').addEventListener('change', enviarFazendaRastreamento);
+// o módulo pede uma unidade pelo nome ("Ver a unidade Dourado"): a mesma troca da barra do rodapé
+function escolherUnidadePeloNome(nome){
+  const sel = document.getElementById('sb-fazenda');
+  const normalizar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  const alvo = normalizar(nome);
+  if(!sel || !alvo) return;
+  const opcao = [...sel.options].find(o => normalizar(o.textContent).includes(alvo));
+  if(!opcao || opcao.value === sel.value) return;
+  sel.value = opcao.value;
+  sel.dispatchEvent(new Event('change'));
+}
 window.addEventListener('message', ev=>{
   if(ev.origin !== location.origin) return;
   if(!rastreamentoFrame || ev.source !== rastreamentoFrame.contentWindow) return;
@@ -3363,6 +3424,15 @@ window.addEventListener('message', ev=>{
   if(d.tipo === 'rastreamento-conexao'){
     if(!RASTREAMENTO_ESTADOS.includes(d.estado) || typeof d.rotulo !== 'string' || typeof d.detalhe !== 'string') return;
     mostrarConexaoRastreamento({ estado: d.estado, rotulo: d.rotulo.slice(0, 40), detalhe: d.detalhe.slice(0, 160) });
+    return;
+  }
+  if(d.tipo === 'rastreamento-carregando'){
+    if(typeof d.carregando !== 'boolean') return;
+    carregandoRastreamento(d.carregando, typeof d.texto === 'string' && d.texto ? d.texto.slice(0, 60) : 'Carregando');
+    return;
+  }
+  if(d.tipo === 'rastreamento-unidade'){
+    if(typeof d.nome === 'string') escolherUnidadePeloNome(d.nome.slice(0, 120));
     return;
   }
   if(d.tipo !== 'rastreamento-rota' || !RASTREAMENTO_ROTAS.includes(d.rota)) return;
@@ -3407,9 +3477,17 @@ async function irParaRastreamento(rota){
   frame.id = 'rastreamento-frame';
   frame.allow = 'fullscreen'; // tela cheia do mapa
   frame.title = 'Rastreamento';
-  frame.addEventListener('load', ()=>{ if(frame === rastreamentoFrame) coaLoader.esconder(); });
+  frame.addEventListener('load', ()=>{
+    if(frame !== rastreamentoFrame) return;
+    rastreamentoQuadroPronto = true;
+    enviarFazendaRastreamento();
+    if(!rastreamentoCarregando) coaLoader.esconder(); // a tela ainda espera os dados: ela avisa quando chegarem
+  });
   frame.src = urlRastreamento(rastreamentoRotaAtual);
   rastreamentoFrame = frame;
+  rastreamentoQuadroPronto = false;
+  rastreamentoCarregando = false;
+  limparLoaderRastreamento();
   document.querySelector('.page[data-page="rastreamento"]').appendChild(frame);
 }
 function entrarRastreamento(){
@@ -3430,6 +3508,9 @@ function descarregarRastreamento(){
   }
   rastreamentoFrame = null;
   rastreamentoRotaAtual = RASTREAMENTO_ROTA_INICIAL;
+  rastreamentoQuadroPronto = false;
+  rastreamentoCarregando = false;
+  limparLoaderRastreamento();
   avisoRastreamento(null);
   mostrarConexaoRastreamento(null);
 }
