@@ -441,3 +441,109 @@ ol.passos li { margin-bottom: 4px; }
   .inicio-card:hover, .mapa-cartao:hover { transform: none; }
   .botao:active:not(:disabled), .inicio-card:active { transform: none; }
 }
+
+/* ==================================================================
+   Celular e tablet (dezembro de 2026): tamanhos de toque, janelas que sobem do pé da tela, tabelas que
+   mostram que rolam de lado e o painel "Arquivo pronto". No computador nada daqui muda.
+   ================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, select, summary, label, input { -webkit-tap-highlight-color: transparent; }
+/* caixa de marcar com o texto ao lado: o texto quebra dentro da própria linha, nunca embaixo da caixa */
+label.linha { flex-wrap: nowrap; align-items: flex-start; }
+label.linha > input[type='checkbox'], label.linha > input[type='radio'] { flex: none; margin: 2px 0 0; }
+label.linha:has(> select) { align-items: center; }
+
+/* tabela larga: uma sombra na borda avisa que há mais colunas para o lado */
+.tabela-rolagem {
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(27, 32, 30, 0.16), rgba(27, 32, 30, 0)) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(27, 32, 30, 0.16), rgba(27, 32, 30, 0)) right center / 10px 100% no-repeat scroll,
+    #fff;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  /* dedo: nada com menos de 40 px de altura; campos com letra de 16 px (abaixo disso o iPhone dá zoom sozinho ao focar) */
+  .botao { min-height: 44px; padding: 10px 18px; font-size: 0.95rem; border-radius: 8px; }
+  .botao-pequeno { min-height: 40px; padding: 8px 14px; font-size: 0.88rem; }
+  input[type='text'], input[type='email'], input[type='password'], input[type='date'], input[type='search'], input[type='url'], input[type='number'], select, textarea {
+    font-size: 16px; min-height: 44px; padding: 9px 12px; border-radius: 8px;
+  }
+  select { padding-right: 28px; }
+  .tabela input[type='date'], .tabela-populacao input, .lista-pics .pic-mm { font-size: 16px; min-height: 40px; }
+  input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; }
+  label.linha { min-height: 40px; align-items: center; gap: 12px; }
+  label.linha > input[type='checkbox'], label.linha > input[type='radio'] { margin: 0; }
+  .campo > span, .campo > label { font-size: 0.88rem; }
+  .modal-fechar, .aviso-fechar { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .aviso-fechar { margin: -10px -12px -10px 0; }
+  .menu-acoes-botao { width: 44px; height: 44px; }
+  .menu-acoes-lista button { padding: 12px 14px; font-size: 0.95rem; }
+  .botao-icone-previa { width: 44px; height: 44px; }
+  .botao-link { min-height: 40px; }
+  .tabela th, .tabela td { padding: 10px 12px; }
+  .tabela th .ordenar { min-height: 32px; }
+  .tabela .botao-pequeno { min-height: 36px; padding: 6px 12px; }
+  .editor-lado details > summary, .cadastro-populacao > summary { min-height: 44px; display: flex; align-items: center; }
+  .chip { min-height: 36px; padding: 6px 14px; }
+  .soltar { padding: 22px 16px; }
+  .voltar { display: inline-flex; align-items: center; min-height: 40px; }
+  /* o toque não tem "passar o mouse": o cartão não fica levantado depois do toque */
+  .inicio-card:hover, .mapa-cartao:hover { transform: none; }
+}
+
+@media (max-width: 900px) {
+  :root { font-size: 15px; }
+  h1 { font-size: 1.4rem; }
+  .app-embed .conteudo, .conteudo { padding: 16px 14px 28px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .pagina { gap: 14px; }
+  .cartao { padding: 16px 14px; }
+  .pagina-cabecalho .subtitulo { font-size: 0.9rem; }
+  .inicio { gap: 22px; }
+  .inicio-card { padding: 16px 14px; min-height: 76px; }
+  .inicio-card-icone { width: 42px; height: 42px; border-radius: 10px; }
+  .inicio-card-seta { color: #b9b4aa; }
+  .item-lista { padding: 14px 0; }
+  .lista-alta { max-height: 60vh; }
+}
+
+@media (max-width: 600px) {
+  /* a ação principal do topo da página ocupa a largura toda */
+  .pagina-cabecalho > .botao, .pagina-cabecalho > a.botao { width: 100%; }
+  .pagina-cabecalho > .linha:not(.editor-topo-acoes) { width: 100%; }
+  .pagina-cabecalho > .linha:not(.editor-topo-acoes) > .botao { flex: 1 1 auto; }
+  .item-lista > .linha { width: 100%; }
+  .item-lista > .linha > .botao { flex: 1 1 auto; }
+
+  /* janelas sobem do pé da tela, com os botões na largura toda (o polegar alcança) */
+  .modal-fundo { place-items: end center; padding: 0; }
+  .modal {
+    width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom); animation: folha-subir 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  .modal::before { content: ''; align-self: center; flex: none; width: 40px; height: 4px; margin-top: 8px; border-radius: 999px; background: #d9d4ca; }
+  .modal-cabecalho { padding: 8px 8px 4px 18px; }
+  .modal-corpo { padding: 6px 18px 16px; }
+  .modal-acoes { flex-direction: column-reverse; gap: 8px; padding: 12px 18px 16px; }
+  .modal-acoes .botao { width: 100%; }
+}
+@keyframes folha-subir { from { transform: translateY(24px); opacity: 0; } }
+
+/* ---------- Painel "Arquivo pronto" (src/components/ArquivoPronto.tsx) ---------- */
+.arquivo-pronto-corpo { display: flex; flex-direction: column; gap: 12px; }
+.arquivo-pronto-previa {
+  display: block; width: 100%; max-height: 38vh; object-fit: contain; background: var(--verde-claro);
+  border: 1px solid var(--borda); border-radius: 8px; padding: 6px;
+  -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto;
+}
+.arquivo-pronto-nome { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.arquivo-pronto-nome strong { overflow-wrap: anywhere; color: var(--verde-escuro); }
+.arquivo-pronto-acoes { display: flex; flex-direction: column; gap: 8px; }
+.arquivo-pronto-acoes .botao { width: 100%; min-height: 48px; gap: 10px; font-size: 1rem; }
+.arquivo-pronto p { margin: 0; }
+.arquivo-pronto-dica { font-size: 0.82rem; }
+/* tablet e telas largas de toque: a mesma janela, centrada */
+@media (min-width: 601px) { .arquivo-pronto { width: min(460px, 100%); } }
+
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }

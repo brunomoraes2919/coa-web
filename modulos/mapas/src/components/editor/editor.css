@@ -114,3 +114,55 @@
 
 /* amostra da cor da variedade (tabela do mapa de variedade e cadastro de cores) */
 .amostra-cor { display: inline-block; width: 18px; height: 12px; border-radius: 2px; border: 1px solid #8a8a8a; vertical-align: middle; }
+
+/* ==================================================================
+   Editor no celular e no tablet (dezembro de 2026)
+   - as ações (Salvar, Baixar) ficam numa barra presa no pé da tela, ao alcance do polegar;
+   - a ordem vira: prévia → passos 1 a 4 → tabela de resultados (antes a tabela vinha antes dos passos).
+   No computador, .editor-acoes não cria caixa: os botões continuam na mesma linha do título.
+   ================================================================== */
+.editor-acoes { display: contents; }
+.rotulo-curto { display: none; }
+
+@media (max-width: 1100px) {
+  /* a prévia e a tabela de resultados deixam de ser um bloco só: cada uma vai para o seu lugar na fila */
+  .editor-principal { display: contents; }
+  .editor-principal > :first-child { order: -1; }
+  .editor-principal > :not(:first-child) { order: 2; }
+  .editor-lado { order: 1; }
+}
+
+@media (max-width: 900px) {
+  /* a entrada da página usa só opacidade aqui: uma animação com transform prenderia a barra fixa à página, não à tela */
+  .pagina.pagina-editor { padding-bottom: calc(76px + env(safe-area-inset-bottom)); animation-name: editor-aparecer; }
+  .editor-topo-acoes { width: 100%; }
+  .editor-dpi { flex: 1 1 100%; gap: 10px; }
+  .editor-dpi::before { content: 'Resolução do arquivo'; font-size: 0.88rem; font-weight: 600; color: var(--texto-suave); white-space: nowrap; }
+  .editor-dpi select { flex: 1 1 auto; }
+  .editor-acoes {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));
+    background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--borda); box-shadow: 0 -6px 20px -12px rgba(27, 32, 30, 0.28);
+  }
+  .editor-acoes .botao { flex: 1 1 auto; min-width: 0; padding: 10px 12px; }
+  .editor-acoes .botao-primario { flex-grow: 2; }
+  .rotulo-cheio { display: none; }
+  .rotulo-curto { display: inline; }
+  .previa-rodape { align-items: center; }
+  .lista-pics { max-height: 50vh; }
+  .lista-talhoes { max-height: 60vh; }
+  .grade-mapas { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .mapa-cartao-corpo { padding: 14px; gap: 6px; }
+  .mapa-cartao-corpo .linha { padding-top: 10px; gap: 8px; }
+  .mapa-cartao-corpo .linha .botao { flex: 1 1 0; min-width: 0; }
+}
+@keyframes editor-aparecer { from { opacity: 0; } }
+@media (min-width: 560px) and (max-width: 900px) {
+  .grade-mapas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .grade-textos { grid-template-columns: minmax(0, 1fr); }
+}

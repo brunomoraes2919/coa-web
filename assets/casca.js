@@ -261,6 +261,26 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     else irPara(btn.dataset.page);
   });
 });
+/* celular e tablet: o menu da categoria rola de lado; quando a tela muda, o botão ativo vem para a parte visível */
+(function(){
+  const nav = document.querySelector('.sidebar-nav');
+  if(!nav || !window.MutationObserver) return;
+  let agendado = false;
+  new MutationObserver(()=>{
+    if(agendado) return;
+    agendado = true;
+    requestAnimationFrame(()=>{
+      agendado = false;
+      if(!window.matchMedia('(max-width:900px)').matches) return;
+      const ativo = [...nav.querySelectorAll('.nav-btn.active')].find(b=>b.offsetParent);
+      if(!ativo) return;
+      const r = ativo.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if(r.left < n.left + 8 || r.right > n.right - 36){
+        nav.scrollTo({ left: nav.scrollLeft + (r.left + r.width/2) - (n.left + n.width/2), behavior:'smooth' });
+      }
+    });
+  }).observe(nav, { subtree:true, attributes:true, attributeFilter:['class'] });
+})();
 const PAGINAS_ADMIN = ['fazendas','usuarios'];
 function irPara(pagina){
   if(PAGINAS_ADMIN.includes(pagina) && (!sessao || sessao.perfil!=='admin')) pagina = 'relatorio';
@@ -3028,6 +3048,7 @@ function criarMapasFrame(rota){
   const frame = document.createElement('iframe');
   frame.id = 'mapas-frame';
   frame.title = 'Mapas';
+  frame.allow = 'web-share'; // celular: compartilhar ou salvar o mapa pronto pela folha do aparelho
   frame.addEventListener('load', ()=>{
     if(frame !== mapasFrame) return;
     coaLoader.esconder();

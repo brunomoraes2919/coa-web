@@ -386,3 +386,17 @@ tbody tr:hover { background: #fbfaf8 !important; }
 @media (prefers-reduced-motion: reduce) {
   .login-card.login-recusado, #btn-entrar.carregando .login-seta, .login-caps, .login-erro:not(:empty) { animation: none; }
 }
+
+/* ------------------------------------------------------------------
+   Celular e tablet (dezembro de 2026): o menu da categoria rola de lado. A borda direita esmaece para
+   mostrar que há mais botões, e cada botão tem a altura de um dedo.
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .sidebar-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+  }
+  .sidebar-nav > div[id^="nav-"] { padding-right: 30px; }
+  .nav-btn { min-height: 44px !important; }
+  .sidebar-acoes .btn-sair { min-width: 44px !important; min-height: 44px !important; }
+}

@@ -25,6 +25,7 @@ import { DPI_HISTORICO, identidadeMapa, type ModoSalvar } from '../lib/historico
 import type { LayoutConfig, LayoutTextos, MapaSalvo, Palette } from '../lib/types';
 import { chavesPimsDoMapa, coresDasFeicoes, feicoesDoMapa, resumoDoMapaVariedade, resumoVariedades, semNomeNoMapa, textosAutomaticosVariedade } from '../lib/variedades';
 import { composicaoDe, extentsDosQuadros, TILES, type RenderInput } from '../render';
+import Rotulo from '../components/editor/Rotulo';
 
 type Aparencia = Omit<LayoutConfig, 'textos'>;
 /** o mapa de variedade não usa escala de cores de chuva */
@@ -225,8 +226,8 @@ export default function NovoMapaVariedade() {
           <h1>{id ? 'Editar mapa de variedade' : 'Novo mapa de variedade'}</h1>
           <p className="subtitulo">Plantio do PIMS → cada talhão na cor da sua variedade → layout COA em PNG ou PDF georreferenciado</p>
         </div>
-        <div className="linha">
-          <label className="linha" title={`Resolução do PNG e do PDF baixados (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
+        <div className="linha editor-topo-acoes">
+          <label className="linha editor-dpi" title={`Resolução do PNG e do PDF baixados (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
             <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))} aria-label="Resolução do PNG e do PDF baixados">
               {DPI_OPCOES.map((d) => (
                 <option key={d} value={d}>
@@ -235,32 +236,34 @@ export default function NovoMapaVariedade() {
               ))}
             </select>
           </label>
-          {id ? (
-            <>
-              <button type="button" className="botao" disabled={!pronto || !mapaAtual} title={dicaBotoes ?? 'Regrava este mapa no histórico (mantém a data de criação)'} onClick={() => void salvar('atualizar')}>
-                Atualizar este mapa
+          <div className="editor-acoes">
+            {id ? (
+              <>
+                <button type="button" className="botao" disabled={!pronto || !mapaAtual} title={dicaBotoes ?? 'Regrava este mapa no histórico (mantém a data de criação)'} onClick={() => void salvar('atualizar')}>
+                  <Rotulo cheio="Atualizar este mapa" curto="Atualizar" />
+                </button>
+                <button type="button" className="botao" disabled={!pronto} title={dicaBotoes ?? 'Guarda como outro mapa; este continua no histórico como está'} onClick={() => void salvar('novo')}>
+                  <Rotulo cheio="Salvar como novo" curto="Salvar cópia" />
+                </button>
+              </>
+            ) : (
+              <button type="button" className="botao" disabled={!pronto} title={dicaBotoes} onClick={() => void salvar('novo')}>
+                <Rotulo cheio="Salvar no histórico" curto="Salvar" />
               </button>
-              <button type="button" className="botao" disabled={!pronto} title={dicaBotoes ?? 'Guarda como outro mapa; este continua no histórico como está'} onClick={() => void salvar('novo')}>
-                Salvar como novo
-              </button>
-            </>
-          ) : (
-            <button type="button" className="botao" disabled={!pronto} title={dicaBotoes} onClick={() => void salvar('novo')}>
-              Salvar no histórico
+            )}
+            <button
+              type="button"
+              className="botao"
+              disabled={!pronto}
+              title={dicaBotoes ?? 'PDF com as coordenadas do mapa: abre no Avenza Maps (mostra onde você está no talhão), no QGIS e no Acrobat'}
+              onClick={() => void baixarPdf()}
+            >
+              <Rotulo cheio="Baixar PDF georreferenciado" curto="Baixar PDF" />
             </button>
-          )}
-          <button
-            type="button"
-            className="botao"
-            disabled={!pronto}
-            title={dicaBotoes ?? 'PDF com as coordenadas do mapa: abre no Avenza Maps (mostra onde você está no talhão), no QGIS e no Acrobat'}
-            onClick={() => void baixarPdf()}
-          >
-            Baixar PDF georreferenciado
-          </button>
-          <button type="button" className="botao botao-primario" disabled={!pronto} title={dicaBotoes} onClick={() => void baixar()}>
-            Baixar PNG
-          </button>
+            <button type="button" className="botao botao-primario" disabled={!pronto} title={dicaBotoes} onClick={() => void baixar()}>
+              Baixar PNG
+            </button>
+          </div>
         </div>
       </div>
 

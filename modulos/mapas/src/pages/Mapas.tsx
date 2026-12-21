@@ -11,6 +11,7 @@ import { fmtPeriodo, parseIsoData } from '../lib/format';
 import { extensaoImagem, rotuloBaixarHistorico } from '../lib/historico';
 import type { Fazenda, MapaSalvo, Safra, TipoMapa } from '../lib/types';
 import { fmtAreaHa } from '../lib/variedades';
+import Rotulo from '../components/editor/Rotulo';
 
 interface Item {
   mapa: MapaSalvo;
@@ -197,7 +198,7 @@ export default function Mapas({ tipo = 'chuva' }: { tipo?: TipoMapa }) {
                         title="Cópia guardada no histórico. Para outra resolução, abra o mapa e baixe o PNG."
                         onClick={() => void baixar(mapa)}
                       >
-                        {baixando === mapa.id ? 'Baixando…' : rotuloBaixarHistorico(mapa.pngPath)}
+                        {baixando === mapa.id ? 'Baixando…' : <Rotulo cheio={rotuloBaixarHistorico(mapa.pngPath)} curto="Baixar" />}
                       </button>
                     ) : null}
                     <button type="button" className="botao botao-pequeno botao-perigo" onClick={() => setExcluir(mapa)}>

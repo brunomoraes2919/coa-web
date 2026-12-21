@@ -240,8 +240,8 @@ export default function MapaCar() {
           <h1>Mapa de CAR e Matrícula</h1>
           <p className="subtitulo">Limites do CAR e das matrículas sobre os talhões, com reserva legal, APP, água e estradas, buscados nas bases públicas.</p>
         </div>
-        <div className="linha">
-          <label className="linha" title="Resolução do PNG baixado">
+        <div className="linha editor-topo-acoes">
+          <label className="linha editor-dpi" title="Resolução do PNG baixado">
             <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))} aria-label="Resolução do PNG baixado">
               {DPI_OPCOES.map((d) => (
                 <option key={d} value={d}>
@@ -250,9 +250,11 @@ export default function MapaCar() {
               ))}
             </select>
           </label>
-          <button type="button" className="botao botao-primario" disabled={!pronto} onClick={() => void baixar()}>
-            Baixar PNG
-          </button>
+          <div className="editor-acoes">
+            <button type="button" className="botao botao-primario" disabled={!pronto} onClick={() => void baixar()}>
+              Baixar PNG
+            </button>
+          </div>
         </div>
       </div>
 

@@ -25,6 +25,7 @@ import type { ResultadoIntegracao } from '../lib/chuvaZeus';
 import { decodeCsvBuffer, parseZeusCsv } from '../lib/zeusCsv';
 import type { LayoutConfig, LayoutTextos, MapaSalvo, Pic } from '../lib/types';
 import { composicaoDe, extentsDosQuadros, TILES, type RenderInput } from '../render';
+import Rotulo from '../components/editor/Rotulo';
 
 type Aparencia = Omit<LayoutConfig, 'textos'>;
 
@@ -284,9 +285,9 @@ export default function NovoMapa() {
           <h1>{id ? 'Editar mapa' : 'Novo mapa de chuva'}</h1>
           <p className="subtitulo">CSV da ZEUS → interpolação IDW (mesmo modelo do QGIS) → layout COA em PNG</p>
         </div>
-        <div className="linha">
+        <div className="linha editor-topo-acoes">
           {aguardando && !ocupado && <span className="suave">Aguarde a interpolação terminar…</span>}
-          <label className="linha" title={`Resolução do PNG baixado (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
+          <label className="linha editor-dpi" title={`Resolução do PNG baixado (a cópia do histórico é sempre JPEG em ${DPI_HISTORICO} dpi)`}>
             <select value={dpi} onChange={(e) => setDpi(Number(e.target.value))} aria-label="Resolução do PNG baixado">
               {DPI_OPCOES.map((d) => (
                 <option key={d} value={d}>
@@ -295,35 +296,37 @@ export default function NovoMapa() {
               ))}
             </select>
           </label>
-          {id ? (
-            <>
-              <button
-                type="button"
-                className="botao"
-                disabled={!pronto || !mapaAtual}
-                title={dicaBotoes ?? 'Regrava este mapa no histórico (mantém a data de criação)'}
-                onClick={() => void salvar('atualizar')}
-              >
-                Atualizar este mapa
+          <div className="editor-acoes">
+            {id ? (
+              <>
+                <button
+                  type="button"
+                  className="botao"
+                  disabled={!pronto || !mapaAtual}
+                  title={dicaBotoes ?? 'Regrava este mapa no histórico (mantém a data de criação)'}
+                  onClick={() => void salvar('atualizar')}
+                >
+                  <Rotulo cheio="Atualizar este mapa" curto="Atualizar" />
+                </button>
+                <button
+                  type="button"
+                  className="botao"
+                  disabled={!pronto}
+                  title={dicaBotoes ?? 'Guarda como outro mapa; este continua no histórico como está'}
+                  onClick={() => void salvar('novo')}
+                >
+                  <Rotulo cheio="Salvar como novo" curto="Salvar cópia" />
+                </button>
+              </>
+            ) : (
+              <button type="button" className="botao" disabled={!pronto} title={dicaBotoes} onClick={() => void salvar('novo')}>
+                <Rotulo cheio="Salvar no histórico" curto="Salvar" />
               </button>
-              <button
-                type="button"
-                className="botao"
-                disabled={!pronto}
-                title={dicaBotoes ?? 'Guarda como outro mapa; este continua no histórico como está'}
-                onClick={() => void salvar('novo')}
-              >
-                Salvar como novo
-              </button>
-            </>
-          ) : (
-            <button type="button" className="botao" disabled={!pronto} title={dicaBotoes} onClick={() => void salvar('novo')}>
-              Salvar no histórico
+            )}
+            <button type="button" className="botao botao-primario" disabled={!pronto} title={dicaBotoes} onClick={baixar}>
+              Baixar PNG
             </button>
-          )}
-          <button type="button" className="botao botao-primario" disabled={!pronto} title={dicaBotoes} onClick={baixar}>
-            Baixar PNG
-          </button>
+          </div>
         </div>
       </div>
 

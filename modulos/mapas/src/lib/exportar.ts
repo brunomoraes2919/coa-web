@@ -1,5 +1,6 @@
 import { paginaDe, renderLayout, type RenderInput } from '../render';
 import { dpiPermitido, limitesDoAparelho } from './aparelho';
+import { entregarArquivo } from './entrega';
 import { DPI_HISTORICO, QUALIDADE_JPEG_HISTORICO, tamanhoMiniatura } from './historico';
 import { montarGeoPdf, type QuadroGeo } from './geopdf';
 import { definirDpiPng } from './pngDpi';
@@ -157,15 +158,12 @@ export async function gerarCopiaHistorico(
   }
 }
 
+/**
+ * Entrega o arquivo gerado: no computador baixa direto; no celular e no tablet abre o painel "Arquivo
+ * pronto", onde a pessoa toca para compartilhar ou baixar (ver src/lib/entrega.ts).
+ */
 export function baixarArquivo(blob: Blob, nome: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nome;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  entregarArquivo(blob, nome);
 }
 
 /**

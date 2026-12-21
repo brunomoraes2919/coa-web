@@ -4,6 +4,7 @@ import { repo, type BackupJson } from '../data/index';
 import Aviso, { mensagemDeErro, type TipoAviso } from '../components/Aviso';
 import Modal from '../components/Modal';
 import CadastroPadrao from '../components/CadastroPadrao';
+import { entregarArquivo } from '../lib/entrega';
 import { isoData } from '../lib/format';
 
 interface Mensagem {
@@ -84,14 +85,7 @@ export default function Configuracoes({ acessoDados = true }: Props) {
     try {
       const b = await repo().exportarBackup();
       const blob = new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup-mapa-chuva-coa-${isoData(new Date())}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      entregarArquivo(blob, `backup-mapa-chuva-coa-${isoData(new Date())}.json`);
       setMsgBackup({
         tipo: 'sucesso',
         texto: `Backup exportado: ${qtd(b.fazendas.length, 'fazenda', 'fazendas')}, ${qtd(b.safras.length, 'safra', 'safras')} e ${qtd(b.mapas.length, 'mapa', 'mapas')}.`,

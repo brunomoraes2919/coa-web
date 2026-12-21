@@ -5,6 +5,7 @@ import { lerConfig, modoFixo } from './data/config';
 import { onAuthChange, sair, sessaoAtual } from './data/auth';
 import Shell from './components/Shell';
 import Carregando from './components/Carregando';
+import ArquivoPronto from './components/ArquivoPronto';
 import Aviso, { mensagemDeErro, type TipoAviso } from './components/Aviso';
 import { PerfilContexto, useAdminSemRestricao, useCarregarPerfil, useErroPerfil, usePerfil, useSuper } from './components/usePerfil';
 import { repo } from './data';
@@ -221,6 +222,7 @@ export default function App() {
       <HashRouter>
         <AvisarRota />
         <FaixaSeed preparando={preparandoSeed} aviso={avisoSeed} onFechar={() => setAvisoSeed(null)} />
+        <ArquivoPronto />
         <Routes key={versaoDados}>
           <Route
             path="/login"

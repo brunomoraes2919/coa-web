@@ -1,0 +1,1 @@
+import{c as e}from"./data-J12ZnNy1.js";var t=e();function n({cheio:e,curto:n}){return(0,t.jsxs)(t.Fragment,{children:[(0,t.jsx)(`span`,{className:`rotulo-cheio`,children:e}),(0,t.jsx)(`span`,{className:`rotulo-curto`,children:n})]})}export{n as t};
