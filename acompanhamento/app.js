@@ -644,8 +644,21 @@
   function chart(el) {
     var id = el.id || (el.id = 'g' + Math.random().toString(36).slice(2));
     if (el.querySelector('.vazio')) el.innerHTML = '';
-    if (!charts[id] || charts[id].getDom() !== el) charts[id] = echarts.init(el, null, { renderer: 'canvas' });
-    return charts[id];
+    var c = charts[id];
+    // o elemento foi recriado (as abas redesenham o HTML): a instância antiga é descartada em vez de ficar órfã
+    if (c && c.getDom() !== el) { c.dispose(); c = null; }
+    if (!c) c = charts[id] = echarts.init(el, null, { renderer: 'canvas' });
+    // medido com a tela escondida (outra aba aberta) o gráfico fica com uns 100 px: acerta quando volta a ser usado
+    else if (el.clientWidth && (c.getWidth() !== el.clientWidth || c.getHeight() !== el.clientHeight)) c.resize();
+    return c;
+  }
+  /** Redimensiona só os gráficos que estão na tela (os de uma aba escondida não têm tamanho para medir). */
+  function redimensionarGraficos() {
+    Object.keys(charts).forEach(function (k) {
+      var d = charts[k].getDom();
+      if (!d || !d.isConnected) { descartar(k); return; }
+      if (d.offsetParent !== null && d.clientWidth) charts[k].resize();
+    });
   }
   function descartar(id) { if (charts[id]) { charts[id].dispose(); delete charts[id]; } }
   function vazio(el, msg) { descartar(el.id); el.innerHTML = '<div class="vazio">' + esc(msg) + '</div>'; }
@@ -1166,8 +1179,12 @@
     }) + 10 * (comp.quadros.length - 1);
     var ampliado = $('c-mapa').classList.contains('ampliado');
     var lim = comp.orientacao === 'retrato' ? [520, 1150] : [340, 680];
+    // celular: com zoom e arrasto ligados, o dedo que rola a página movia o mapa e a página não andava; e um mapa de
+    // 1.150 px é mais alto que a tela. O zoom e o arrasto continuam no botão "Ampliar".
+    var toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (window.innerWidth <= 700) { lim = [Math.min(lim[0], 360), Math.max(360, Math.round(window.innerHeight * 0.72))]; }
     if (!ampliado) document.documentElement.style.setProperty('--mapa-h', Math.round(Math.max(lim[0], Math.min(lim[1], alturaDesejada))) + 'px');
-    requestAnimationFrame(function () { desenharMapaFazenda(elMapa, u, m, comp, { grande: ampliado }); });
+    requestAnimationFrame(function () { desenharMapaFazenda(elMapa, u, m, comp, { grande: ampliado, semZoom: toque && !ampliado }); });
   }
 
   function renderFazendas(m) {
@@ -1214,7 +1231,7 @@
       renderMeta(m);
       renderAcumulado(m);
       renderTalhoes(m);
-      Object.keys(charts).forEach(function (k) { charts[k].resize(); });
+      redimensionarGraficos();
     });
     var aviso = '';
     if (!m.talhoes.length) aviso = 'Nenhum talhão de ' + nomeSafra(estado.s) + ' cadastrado no PIMS para esta fazenda.';
@@ -2303,7 +2320,7 @@
     opcoes($('sel-safra'), DADOS.safras, estado.s, nomeSafra);
     $('sel-op').value = estado.o;
     set('marca-sub', (estado.o === 'PLANTIO' ? 'Plantio' : 'Colheita') + ' · ' + nomeSafra(estado.s));
-    document.querySelectorAll('.alternador button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vista === estado.vista)); });
+    document.querySelectorAll('.alternador button[data-vista]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vista === estado.vista)); });
     var g = DADOS.geradoEm ? new Date(DADOS.geradoEm) : null;
     $('atualizado').innerHTML = g ? 'PIMS · <b>' + g.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</b>' : 'sem dados do PIMS';
   }
@@ -2320,6 +2337,7 @@
     $('safras').hidden = estado.vista !== 'safras';
     $('relatorio').hidden = estado.vista !== 'relatorio';
     $('revista').hidden = estado.vista !== 'revista';
+    if (estado.vista !== 'painel') fecharAmpliado(true);
     document.documentElement.classList.toggle('vista-safras', estado.vista === 'safras');
     if (estado.vista === 'painel') renderPainel();
     else if (estado.vista === 'relatorio') { mostrarAviso(''); window.AcompRelatorio.render(NUCLEO); }
@@ -2460,7 +2478,9 @@
   $('abas').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; fecharAmpliado(true); estado.u = b.dataset.u; if (estado.vista !== 'safras' && estado.vista !== 'relatorio' && estado.vista !== 'revista') estado.vista = 'painel'; render(); window.scrollTo({ top: 0 }); });
   $('sel-safra').addEventListener('change', function () { estado.s = this.value; render(); });
   $('sel-op').addEventListener('change', function () { estado.o = this.value; render(); });
-  document.querySelectorAll('.alternador button').forEach(function (b) { b.addEventListener('click', function () { estado.vista = b.dataset.vista; render(); }); });
+  // só os botões com data-vista: o "ha | % da área" da aba Safras usa a mesma classe e, caindo aqui, apagava a tela
+  // inteira (a tela virava "undefined")
+  document.querySelectorAll('.alternador button[data-vista]').forEach(function (b) { b.addEventListener('click', function () { estado.vista = b.dataset.vista; render(); }); });
   $('btn-sync').addEventListener('click', atualizarAgora);
   $('g-mapa').addEventListener('click', function (e) { var b = e.target.closest('.fazenda'); if (!b) return; estado.u = b.dataset.u; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
@@ -2559,7 +2579,7 @@
       if (tv.ativo) return tvDesenhar();
       if (estado.vista === 'safras' || estado.vista === 'relatorio') return render(); // o eixo de dias depende da largura
       if (estado.vista === 'painel' && mUltimo) renderMapa(mUltimo);
-      Object.keys(charts).forEach(function (k) { charts[k].resize(); });
+      redimensionarGraficos();
     }, 150);
   });
 

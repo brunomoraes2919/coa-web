@@ -110,11 +110,13 @@ h2, p { margin: 0; }
 
 /* ---- resumo ---- */
 .resumo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.resumo-item { background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid var(--linha); }
-.resumo-item.ok { border-top-color: var(--bom); }
-.resumo-item.atencao { border-top-color: var(--atencao-marca); }
-.resumo-item.atraso { border-top-color: var(--ruim); }
-.resumo-item.alerta { border-top-color: var(--ruim); background: var(--ruim-fundo); border-color: #EFBDB9; }
+/* quadros de resumo: a situação aparece num ponto antes do rótulo e na cor do número (sem faixa colorida na borda) */
+.resumo-item { background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.resumo-item.ok .resumo-rotulo::before, .resumo-item.atencao .resumo-rotulo::before, .resumo-item.atraso .resumo-rotulo::before, .resumo-item.alerta .resumo-rotulo::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--bom);
+}
+.resumo-item.atencao .resumo-rotulo::before { background: var(--atencao-marca); }
+.resumo-item.atraso .resumo-rotulo::before, .resumo-item.alerta .resumo-rotulo::before { background: var(--ruim); }
 .resumo-rotulo { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-fraco); }
 .resumo-valor { font-size: 28px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--verde-escuro); }
 .resumo-item.atencao .resumo-valor { color: var(--atencao); }
@@ -226,18 +228,34 @@ tr[aria-expanded="true"] .seta { transform: rotate(45deg); border-color: var(--v
 @media (max-width: 1100px) { .det { grid-template-columns: 1fr; } }
 
 /* ---- pendências: um quadro por assunto, do mais urgente para o menos ---- */
-.pend-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-.pend { display: grid; gap: 2px; text-align: left; padding: 14px 16px 15px; background: #fff; border: 1px solid var(--linha); border-top: 3px solid var(--linha); border-radius: var(--raio); cursor: pointer; font: inherit; color: var(--texto); box-shadow: 0 1px 2px rgba(16, 54, 50, .05); }
-.pend:hover { border-color: #AAB8AE; }
-.pend:focus-visible { outline: 2px solid var(--verde-teal); outline-offset: 2px; }
-.pend b { font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.pend-titulo { font-size: 14px; font-weight: 600; }
-.pend-texto { font-size: 12px; color: var(--texto-suave); line-height: 1.4; }
-.pend.ruim { border-top-color: var(--ruim); } .pend.ruim b { color: var(--ruim); }
-.pend.atencao { border-top-color: var(--atencao-marca); } .pend.atencao b { color: var(--atencao); }
-.pend.ok { border-top-color: var(--bom); } .pend.ok b { color: var(--bom); }
+/* Pendências: uma lista de trabalho (21/12/2026). Cada linha traz a quantidade, o que é e o que fazer; a cor fica
+   só no número. Antes eram quadros soltos com faixa colorida em cima. */
+.pend-grade {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; max-width: 1240px;
+  background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); padding: 2px 18px;
+}
+.pend {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 14px; grid-template-areas: "n t s" "n x s"; column-gap: 14px; row-gap: 1px;
+  align-items: center; text-align: left; padding: 13px 4px; background: none; border: 0; border-bottom: 1px solid var(--linha-suave);
+  border-radius: 0; cursor: pointer; font: inherit; color: var(--texto);
+}
+.pend:hover { background: #F7F6F2; }
+.pend:focus-visible { outline: 2px solid var(--verde-teal); outline-offset: -2px; }
+.pend b { grid-area: n; justify-self: end; font-size: 26px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.pend-titulo { grid-area: t; align-self: end; font-size: 14px; font-weight: 600; }
+.pend-texto { grid-area: x; align-self: start; font-size: 12.5px; color: var(--texto-suave); line-height: 1.4; }
+.pend::after {
+  content: ""; grid-area: s; width: 7px; height: 7px; border-right: 1.5px solid var(--texto-fraco); border-top: 1.5px solid var(--texto-fraco);
+  transform: rotate(45deg); justify-self: center;
+}
+.pend.ruim b { color: var(--ruim); }
+.pend.atencao b { color: var(--atencao); }
+.pend.ok b { color: var(--bom); }
 .pend.zero b { color: var(--texto-fraco); }
 .pend.zero .pend-titulo { color: var(--texto-suave); font-weight: 500; }
+.pend.zero::after { visibility: hidden; }
+/* a última linha de cada coluna fica sem o fio de baixo */
+.pend:nth-last-child(-n+2):nth-child(odd), .pend:last-child { border-bottom: 0; }
 
 /* ---- páginas novas: apontamentos, estoque x necessidade, dose e coletor ---- */
 #vista-estoque .cartao, #cartao-acessos { margin-bottom: 14px; }
@@ -384,14 +402,14 @@ section.deposito > .saldo-cab { padding-left: 42px; }
   .barra { padding: 10px 14px 0; gap: 10px 12px; }
   .marca-titulo { font-size: 17px; }
   .marca-sub { display: none; }
-  .botao-acao span { display: none; }
-  .botao-acao { padding: 0 9px; }
+  /* só os botões do cabeçalho viram ícone: "Gerar PDF" e "Comparar depósitos", dentro das telas, mantêm o nome */
+  .barra-acoes .botao-acao span { display: none; }
+  .barra-acoes .botao-acao { padding: 0 9px; }
   .vista { padding: 14px 14px 36px; }
   .aviso { margin: 12px 14px 0; }
 }
 @media (max-width: 640px) {
-  /* no celular a barra rola junto com a página: presa, ela tomava um terço da tela */
-  .barra { position: static; }
+  /* no celular a barra sobe com a página e só as abas ficam presas (recuo medido em assets/celular.js) */
   .filtros { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .campo-select { min-width: 0; }
   html.embed .campo-equipe { grid-column: 1 / -1; }
@@ -469,9 +487,11 @@ section.deposito > .saldo-cab { padding-left: 42px; }
   .det-apont .det-linha .c-por { grid-column: 3 / -1; text-align: right; font-size: 11.5px; }
 
   /* tabelas das páginas novas: cada linha vira um bloco, com o nome do campo na frente do valor */
-  .pend-grade { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .pend { padding: 12px 12px 13px; }
-  .pend b { font-size: 26px; }
+  .pend-grade { grid-template-columns: 1fr; padding: 0 12px; }
+  .pend { grid-template-columns: 40px minmax(0, 1fr) 12px; column-gap: 12px; padding: 13px 2px; min-height: 60px; }
+  .pend b { font-size: 24px; }
+  .pend:nth-last-child(-n+2):nth-child(odd) { border-bottom: 1px solid var(--linha-suave); }
+  .pend:last-child { border-bottom: 0; }
   .tabela-cartoes, .tabela-cartoes tbody { display: block; }
   .tabela-cartoes thead { display: none; }
   .tabela-cartoes tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--linha-suave); }

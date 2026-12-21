@@ -47,6 +47,8 @@
   const vistaDoEndereco = () => { const v = location.hash.replace(/^#/, ''); return VISTAS.indexOf(v) >= 0 ? v : 'pendencias'; };
   // período: por padrão, do primeiro dia do mês até hoje (abertura das ordens abertas; encerramento das fechadas)
   const estado = { vista: vistaDoEndereco(), unidade: TODAS, equipe: TODAS, de: L.inicioDoMes(L.hojeIso()), ate: L.hojeIso(), soAlertas: true };
+  let diaDaAbertura = estado.ate; // o "hoje" de quando o período foi montado
+  let ateDoUsuario = false;       // a pessoa escolheu o "até": não mexer mais nele
   let linhas = [];        // valid_pims: uma linha por unidade do PIMS
   let vinculos = [];      // valid_vinculos
   let fazendasCoa = [];   // [{ unidade, coaId }] — de que fazenda do COA WEB é cada unidade
@@ -199,7 +201,7 @@
       (l.coordenadores || []).forEach((c) => nomes.add(c.eq));
       (l.ordens || []).forEach((o) => nomes.add(o.eq));
     });
-    const lista = Array.from(nomes).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const lista = Array.from(nomes).filter(Boolean).sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
     if (estado.equipe && lista.indexOf(estado.equipe) < 0) estado.equipe = TODAS;
     const sel = $('sel-equipe');
     sel.closest('label').hidden = MODO_CONTROLE; // no Controle Técnico a equipe já é a do usuário
@@ -278,7 +280,7 @@
   function linhaOrdem(o, hoje) {
     const pct = Math.min(1, o.pct);
     const alerta = o.excedeu
-      ? '<span class="selo alerta" title="A área apontada passou da planejada: a área a realizar ficou negativa">Área excedida em ' + fmtHa(-o.aRealizar) + ' ha</span>'
+      ? '<span class="selo alerta" title="A área apontada passou da planejada: a área a realizar ficou negativa">Área excedida em ' + fmtHa(-o.aRealizar, Math.abs(o.aRealizar) < 0.05 ? 2 : 1) + ' ha</span>'
       : '';
     return '<tr class="ordem clicavel ' + o.prazo + (o.excedeu ? ' excedeu' : '') + '"' + attrsOrdem(o) + '>' +
       '<td class="os"><span class="seta" aria-hidden="true"></span><b>' + esc(o.os) + '</b></td>' +
@@ -291,7 +293,7 @@
         : '<td class="progresso"><div class="barra-prog' + (o.excedeu ? ' cheia' : '') + '"><span style="width:' + (pct * 100).toFixed(1) + '%"></span></div>' +
           '<small><b>' + fmtPct(o.pct) + '</b> · ' + fmtHa(o.ex) + ' de ' + fmtHa(o.pl) + ' ha' + (o.ult ? ' · último em ' + fmtDataCurta(o.ult) : ' · sem apontamento') + '</small></td>' +
           '<td class="evo">' + evolucaoSvg(o, hoje) + '</td>' +
-          '<td class="n realizar' + (o.excedeu ? ' negativo' : '') + '">' + fmtHa(o.aRealizar) + ' ha' + alerta + '</td>') +
+          '<td class="n realizar' + (o.excedeu ? ' negativo' : '') + '">' + fmtHa(o.aRealizar, o.excedeu && Math.abs(o.aRealizar) < 0.05 ? 2 : 1) + ' ha' + alerta + '</td>') +
       '</tr>' + (abertos.has(chaveOrdem(o)) ? detalheHtml(chaveOrdem(o)) : '');
   }
 
@@ -470,8 +472,8 @@
     const cartao = (vista, n, titulo, texto, classe) => (VISTAS.indexOf(vista) < 0 ? ''
       : '<button type="button" class="pend ' + (n ? classe : 'zero') + '" data-ir-vista="' + vista + '"><b>' + n + '</b><span class="pend-titulo">' + esc(titulo) + '</span><span class="pend-texto">' + esc(texto) + '</span></button>');
     $('explica-pendencias').textContent = MODO_CONTROLE
-      ? 'O que pede a sua atenção hoje. Toque num quadro para abrir a lista.'
-      : 'O que pede ação hoje, na ordem em que costuma dar problema. Clique num quadro para abrir a lista.';
+      ? 'O que pede a sua atenção hoje. Toque numa linha para abrir a lista.'
+      : 'O que pede ação hoje, na ordem em que costuma dar problema. Clique numa linha para abrir a lista.';
     $('pendencias').innerHTML =
       cartao('boletins', p.recusados, 'Boletins recusados pelo SAP', 'A integração tentou e voltou com erro: corrija o motivo para o boletim passar.', 'ruim') +
       cartao('boletins', p.vaoFalhar, 'Boletins que vão falhar', 'Ainda não foram enviados, mas o saldo ou o cadastro já mostra que o SAP vai recusar.', 'atencao') +
@@ -506,8 +508,11 @@
 
   /* ------------------------------ estoque x necessidade ------------------------------ */
   function desenharEstoque() {
-    const grupos = L.necessidadePorCoordenador(linhas, vinculos, filtro());
-    $('explica-estoque').innerHTML = 'O que as <b>ordens abertas</b> no período ainda vão consumir de cada produto (pelo estado atual da ordem: o planejado proporcional à área que falta, sem passar do que ainda não foi lançado), contra o saldo do depósito do coordenador no SAP (com mais de um depósito vinculado, a soma deles). ' +
+    // sem o período: ordem aberta consome produto seja qual for a data de abertura. Com o período, a aba dizia 0 onde as
+    // Pendências diziam 1 e ainda listava o produto como "parado, sem ordem aberta que o use".
+    const fEst = filtro();
+    const grupos = L.necessidadePorCoordenador(linhas, vinculos, { unidade: fEst.unidade, equipe: fEst.equipe });
+    $('explica-estoque').innerHTML = 'O que as <b>ordens abertas</b> (de qualquer data) ainda vão consumir de cada produto (pelo estado atual da ordem: o planejado proporcional à área que falta, sem passar do que ainda não foi lançado), contra o saldo do depósito do coordenador no SAP (com mais de um depósito vinculado, a soma deles). ' +
       'O que falta precisa de transferência antes da aplicação; o que está parado pode voltar para a origem.';
     if (!grupos.length) { $('necessidade').innerHTML = '<p class="vazio">Nenhuma ordem aberta com produto a consumir neste período.</p>'; return; }
     $('necessidade').innerHTML = grupos.map((g) => {
@@ -548,7 +553,9 @@
         '<td data-rotulo="Ordem">' + (d.os === null ? '<span class="fraco">sem ordem</span>' : 'OS <b>' + esc(d.os) + '</b>') + '<small>' + (d.eq ? esc(L.titulo(d.eq)) : '—') + (estado.unidade ? '' : ' · ' + esc(L.titulo(d.unidade))) + '</small></td>' +
         '<td data-rotulo="Talhão"><b>' + esc(d.tl || '—') + '</b></td>' +
         '<td class="n" data-rotulo="Programada">' + fmtQtd(d.pg) + '</td><td class="n" data-rotulo="Real">' + fmtQtd(d.re) + '</td>' +
-        '<td class="n desvio ' + (d.desvio > 0 ? 'mais' : 'menos') + '" data-rotulo="Desvio"><b>' + (d.desvio > 0 ? '+' : '−') + Math.round(Math.abs(d.desvio) * 100) + '%</b></td>' +
+        (d.desvio === null || d.desvio === undefined || !isFinite(d.desvio)
+          ? '<td class="n desvio" data-rotulo="Desvio">sem dose programada</td>'
+          : '<td class="n desvio ' + (d.desvio > 0 ? 'mais' : 'menos') + '" data-rotulo="Desvio"><b>' + (d.desvio > 0 ? '+' : '−') + Math.round(Math.abs(d.desvio) * 100) + '%</b></td>') +
         '<td class="n" data-rotulo="Área">' + fmtHa(d.ha) + ' ha</td><td class="n" data-rotulo="Consumo">' + fmtQtd(d.q) + '</td>' +
         '<td class="confere just" data-rotulo="Justificativa">' + (d.justificada ? '<span class="bom">' + esc(d.ju) + '</span>' + (d.jp ? '<small class="just-por">' + esc(L.titulo(d.jp)) + '</small>' : '') :'<span class="alerta-linha">sem justificativa</span>') + '</td></tr>').join('') +
       '</tbody></table>';
@@ -800,7 +807,8 @@
   /* ------------------------------ tela ------------------------------ */
   function avisar(texto, tipo) {
     const el = $('aviso');
-    el.hidden = !texto; el.textContent = texto || ''; el.className = 'aviso' + (tipo ? ' ' + tipo : '');
+    const fixo = el.classList.contains('fixo'); // "Buscando no PIMS…": fica até a atualização terminar (quem tira é o atualizar)
+    el.hidden = !texto; el.textContent = texto || ''; el.className = 'aviso' + (tipo ? ' ' + tipo : '') + (fixo ? ' fixo' : '');
   }
   /** Quando os dados da tela foram lidos: com uma unidade na tela, o horário dela; com todas, o mais antigo (cada unidade é atualizada no seu clique). */
   function quandoDaTela() {
@@ -808,6 +816,12 @@
     return daTela.reduce((m, l) => (!l.gerado_em ? m : !m || (estado.unidade === TODAS && !MODO_CONTROLE ? l.gerado_em < m : l.gerado_em > m) ? l.gerado_em : m), '');
   }
   function desenhar() {
+    // aba aberta de um dia para o outro: o "até" de ontem escondia as ordens e os boletins de hoje
+    const hojeAgora = L.hojeIso();
+    if (hojeAgora !== diaDaAbertura) {
+      if (!ateDoUsuario && estado.ate === diaDaAbertura) { estado.ate = hojeAgora; $('dt-ate').value = estado.ate; }
+      diaDaAbertura = hojeAgora;
+    }
     preencherUnidades();
     preencherEquipes();
     document.querySelectorAll('#abas [data-vista]').forEach((b) => { b.hidden = VISTAS.indexOf(b.dataset.vista) < 0; b.setAttribute('aria-selected', String(b.dataset.vista === estado.vista)); });
@@ -827,7 +841,7 @@
     const bol = L.boletinsComProblema(linhas, hoje, filtro());
     $('conta-boletins').textContent = bol.falhas.length + bol.vaoFalhar.length;
     $('conta-apontamentos').textContent = L.conferirApontamentos(linhas, { unidade: estado.unidade, equipe: estado.equipe, soAlertas: true }).length;
-    $('conta-estoque').textContent = L.necessidadePorCoordenador(linhas, vinculos, filtro()).reduce((s, g) => s + g.emFalta, 0);
+    $('conta-estoque').textContent = L.necessidadePorCoordenador(linhas, vinculos, { unidade: filtro().unidade, equipe: filtro().equipe }).reduce((s, g) => s + g.emFalta, 0);
     $('conta-doses').textContent = L.dosesFora(linhas, filtro()).filter((d) => !d.justificada).length;
     $('conta-coletor').textContent = L.coletorTravados(linhas, hoje, filtro()).filter((c) => c.comProblema).length;
     if (estado.vista === 'pendencias') desenharPendencias();
@@ -845,10 +859,12 @@
     $('atualizado').innerHTML = quando ? 'PIMS · <b>' + new Date(quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</b>' : '';
     $('atualizado').title = 'Os dados só mudam quando alguém clica em Atualizar' + (estado.unidade === TODAS && !MODO_CONTROLE ? ' (o horário é o da unidade atualizada há mais tempo)' : '');
     const semSap = linhas.some((l) => (l.avisos || []).length);
-    if (!linhas.length || (MODO_CONTROLE && !linhas[0].gerado_em)) avisar(MODO_CONTROLE ? 'Ainda não há dados desta equipe. Clique em Atualizar para buscar no PIMS.' : 'Ainda não há dados da validação. Clique em Atualizar para buscar no PIMS.', '');
+    if ($('aviso').classList.contains('fixo')) { /* atualização em curso: o aviso dela fica na tela ao trocar de aba ou de filtro */ }
+    else if (!linhas.length || (MODO_CONTROLE && !linhas[0].gerado_em)) avisar(MODO_CONTROLE ? 'Ainda não há dados desta equipe. Clique em Atualizar para buscar no PIMS.' : 'Ainda não há dados da validação. Clique em Atualizar para buscar no PIMS.', '');
     else if (estado.unidade === SEM_UNIDADE) avisar('A fazenda escolhida no menu não tem ordens de serviço no PIMS (ou você não tem acesso à unidade dela).', '');
     else if (semSap) avisar('O saldo de alguns depósitos do SAP não pôde ser lido na última atualização. As ordens estão atualizadas.', 'alerta');
-    else if (!$('aviso').classList.contains('fixo')) avisar('', '');
+    else avisar('', '');
+    marcarSetasDasAbas(); // os selos das abas mudam a largura da barra: as setas acompanham
   }
 
   function avisarPai() {
@@ -977,12 +993,17 @@
   $('sel-equipe').addEventListener('change', (e) => { estado.equipe = e.target.value; desenhar(); });
   // período: data vazia = sem limite daquele lado; se as datas se cruzarem, a outra acompanha
   function mostrarPeriodo() { $('dt-de').value = estado.de; $('dt-ate').value = estado.ate; }
+  // ano abaixo de 2000 = data ainda sendo digitada no teclado (o campo avisa a cada tecla): espera a data inteira
+  const dataIncompleta = (v) => !!v && (!ehData(v) || v < '2000-01-01');
   $('dt-de').addEventListener('change', (e) => {
+    if (dataIncompleta(e.target.value)) return;
     estado.de = ehData(e.target.value) ? e.target.value : '';
     if (estado.de && estado.ate && estado.de > estado.ate) estado.ate = estado.de;
     mostrarPeriodo(); desenhar();
   });
   $('dt-ate').addEventListener('change', (e) => {
+    if (dataIncompleta(e.target.value)) return;
+    ateDoUsuario = true;
     estado.ate = ehData(e.target.value) ? e.target.value : '';
     if (estado.de && estado.ate && estado.ate < estado.de) estado.de = estado.ate;
     mostrarPeriodo(); desenhar();

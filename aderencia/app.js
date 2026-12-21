@@ -55,6 +55,7 @@
   let rAnt = null;   // L.montar do período anterior (null quando não dá para comparar)
   let rAntRastreio = false; // o período anterior inteiro já estava no rastreio (relatórios comparáveis)
   let lendo = false;
+  let relerDepois = false; // o período mudou durante uma leitura: relê assim que ela terminar
 
   /* ------------------------------ dados ------------------------------ */
   function fonteSupabase() {
@@ -125,7 +126,9 @@
     const p = periodoAtual();
     if (!p) return;
     if (L.diasEntre(p.de, p.ate).length > MAX_DIAS) { avisar('Escolha um período de até ' + MAX_DIAS + ' dias.', 'erro'); return; }
-    if (lendo) return;
+    // leitura em curso: guarda o pedido e relê quando ela terminar (antes a troca de período se perdia e a leitura
+    // antiga era desenhada sob as datas novas)
+    if (lendo) { relerDepois = true; return; }
     lendo = true;
     $('btn-atualizar').disabled = true;
     mostrarCarregando(true);
@@ -142,6 +145,7 @@
       lendo = false;
       $('btn-atualizar').disabled = false;
       mostrarCarregando(false);
+      if (relerDepois) { relerDepois = false; carregar(); }
     }
   }
 
@@ -621,13 +625,8 @@
   $('btn-csv').addEventListener('click', () => {
     if (!r) return;
     const blob = new Blob(['﻿' + L.csvUsuarios(r)], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'aderencia_usuarios_' + r.de + '_a_' + r.ate + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    // computador: baixa direto; celular e tablet: folha "Arquivo pronto" (assets/celular.js)
+    window.coaEntrega.entregar(blob, 'aderencia_usuarios_' + r.de + '_a_' + r.ate + '.csv');
   });
   let espera = null;
   window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (r) desenharSerie(); }, 150); });

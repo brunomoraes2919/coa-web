@@ -286,7 +286,9 @@
   svg.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const r = svg.getBoundingClientRect();
-    zoom(ev.deltaY > 0 ? 1.22 : 1 / 1.22, ev.clientX - r.left, ev.clientY - r.top, false);
+    // proporcional ao giro: no trackpad vêm dezenas de eventos pequenos e 22% por evento pulava direto ao limite
+    const giro = Math.max(-240, Math.min(240, ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY));
+    zoom(Math.exp(giro * 0.0018), ev.clientX - r.left, ev.clientY - r.top, false);
   }, { passive: false });
   $('btn-mais').addEventListener('click', () => zoom(1 / 1.6, undefined, undefined, true));
   $('btn-menos').addEventListener('click', () => zoom(1.6, undefined, undefined, true));
@@ -295,6 +297,8 @@
     let larguraAntes = 0;
     new ResizeObserver(() => {
       if (!vb || !atual) return;
+      // mapa escondido (outra aba aberta): a caixa não tem tamanho e a medida de 60 px estragava a escala na volta
+      if ($('vista-mapa').hidden) return;
       const t = tela();
       if (!larguraAntes) { larguraAntes = t.largura; }
       // mantém o centro e a escala; a proporção acompanha a caixa
@@ -560,7 +564,7 @@
       (quebra === 'mes' ? ' × ' + meses + ' ' + plural(meses, 'mês', 'meses') : ' × ' + atual.per.dias + ' ' + plural(atual.per.dias, 'dia', 'dias')) +
       (fora ? ' · ' + fora + ' fora do ciclo' : '') + (semDado ? ' · ' + semDado + ' sem dado na ZEUS' : '');
     if (!linhas.length) { $('tab-talhoes').innerHTML = '<p class="vazio">Nenhum talhão com esse nome.</p>'; return; }
-    const maior = Math.max.apply(null, [1].concat(linhas.map((x) => x.mm || 0)));
+    const maior = linhas.reduce((m, x) => Math.max(m, x.mm || 0), 1);
     const ordem = estado.ordemQuebra;
     const cab = COLUNAS_QUEBRA[quebra].map((c) => {
       const ord = ordem.col === c[0];
@@ -718,9 +722,14 @@
       cab += '<th' + (sem === 0 || sem === 6 ? ' class="fds"' : '') + ' title="' + L.fmtDia(iso, true) + '">' + (comMes ? L.fmtDia(iso) : iso.slice(8)) +
         '<small>' + ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][sem] + '</small></th>';
     }
-    cab += '<th class="total">Total</th>';
+    cab += '<th class="total"' + (cortado ? ' title="Soma do período inteiro (' + per.dias + ' dias), não só dos dias que aparecem"' : '') + '>' + (cortado ? 'Total do período' : 'Total') + '</th>';
     const corpo = L.ordenar(atual.linhas.filter((l) => !l.foraDoCiclo), 'codigo', false).map((l) => {
       let tds = '', total = 0, lidos = 0;
+      // o total é o do período inteiro (igual ao da tabela e ao do Excel), mesmo quando a grade mostra só os dias mais recentes
+      for (let d = per.i0; d < de; d++) {
+        const antes = l.serie ? l.serie[d] : null;
+        if (antes !== null && antes !== undefined) { lidos++; total += antes; }
+      }
       for (let d = de; d <= per.i1; d++) {
         const v = l.serie ? l.serie[d] : null;
         const iso = L.somarDias(faz.inicio, d);
@@ -731,7 +740,7 @@
         tds += '<td style="background:' + cor + ';color:' + L.tintaSobre(cor) + '" title="' + esc(l.nome) + ' · ' + L.fmtDia(iso) + ': ' + L.fmtMm(v, 2) + ' mm">' + L.fmtMm(v, v >= 10 ? 0 : 1) + '</td>';
       }
       return '<tr><th class="linha-cab" data-i="' + atual.linhas.indexOf(l) + '" title="Ver no mapa">' + esc(l.nome) + '</th>' +
-        tds + '<td class="total">' + (lidos ? L.fmtMm(total) : '—') + '</td></tr>';
+        tds + '<td class="total">' + (lidos ? L.fmtMm(Math.round(total * 100) / 100) : '—') + '</td></tr>';
     }).join('');
     $('tab-diario').innerHTML = '<table class="grade"><thead><tr>' + cab + '</tr></thead><tbody>' + corpo + '</tbody></table>';
     // começa mostrando os dias mais recentes
@@ -944,6 +953,9 @@
     exportando = true;
     const rotulo = $('btn-excel').querySelector('span');
     rotulo.textContent = 'Gerando…';
+    // o nome sai da tela de agora: depois das esperas a fazenda da tela pode já ser outra
+    const nome = 'chuva-por-talhao_' + L.semAcento(atual.f.nome).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') +
+      (estado.quebra ? '_por-' + estado.quebra : '') + '_' + atual.per.de + '_a_' + atual.per.ate + '.xlsx';
     try {
       const ExcelJS = await carregarExcelJs();
       const wb = new ExcelJS.Workbook();
@@ -955,15 +967,9 @@
       abaPics(wb);
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const nome = 'chuva-por-talhao_' + L.semAcento(atual.f.nome).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') +
-        (estado.quebra ? '_por-' + estado.quebra : '') + '_' + atual.per.de + '_a_' + atual.per.ate + '.xlsx';
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = nome;
-      document.body.appendChild(link);
-      link.click(); // o assets/uso.js conta o arquivo baixado (Aderência)
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      // computador: baixa direto; celular e tablet: a folha "Arquivo pronto" espera o toque (assets/celular.js).
+      // O assets/uso.js conta o arquivo baixado (Aderência) no clique do link de download.
+      window.coaEntrega.entregar(blob, nome);
     } catch (e) {
       avisar('Não foi possível gerar o Excel: ' + (e && e.message ? e.message : 'erro desconhecido') + '.');
     } finally {
@@ -995,7 +1001,19 @@
   }
   $('abas').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-vista]'); if (b) mostrarVista(b.getAttribute('data-vista')); });
 
-  function avisar(texto) { $('aviso').textContent = texto || ''; $('aviso').hidden = !texto; }
+  /** Aviso do topo. `acao` = { rotulo, fazer }: um botão no fim do texto (ex.: "Tentar de novo"). */
+  function avisar(texto, acao) {
+    const el = $('aviso');
+    el.textContent = texto || '';
+    if (texto && acao) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'aviso-acao'; b.textContent = acao.rotulo;
+      b.addEventListener('click', acao.fazer);
+      el.appendChild(document.createTextNode(' '));
+      el.appendChild(b);
+    }
+    el.hidden = !texto;
+  }
 
   function preencherFiltros() {
     $('sel-fazenda').innerHTML = fazendas.map((f) => '<option value="' + esc(f.id) + '"' + (f.id === estado.fazenda ? ' selected' : '') + '>' + esc(f.nome) + '</option>').join('');
@@ -1159,7 +1177,7 @@
       if (meu !== pedido) return;
       const dados = cache[f.id];
       atual = { f: f, dados: dados, faz: null };
-      atual.faz = L.prepararFazenda(dados.chuva || { unidade: f.unidade, inicio: new Date().toISOString().slice(0, 10), dias: 1, pics: [], vinculos: {} });
+      atual.faz = L.prepararFazenda(dados.chuva || { unidade: f.unidade, inicio: new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10), dias: 1, pics: [], vinculos: {} });
       const atraso = diasDeAtraso();
       if (dados.semTabela) avisar('A chuva por talhão ainda não foi ativada no banco: falta rodar o script supabase/0013_chuva_talhao.sql no Supabase.');
       else if (dados.semColunas) avisar('A chuva por talhão está sendo trocada para a tabela do Power BI: falta rodar o script supabase/0014_chuva_talhao_field_data.sql no Supabase.');
@@ -1188,7 +1206,9 @@
       if (meu !== pedido) return;
       atual = null;
       mostrarVista(estado.vista);
-      avisar('Não foi possível ler os dados da fazenda: ' + (e && e.message ? e.message : 'erro desconhecido') + '.');
+      // sem o botão a tela ficava em branco: dentro do COA WEB o campo Fazenda não aparece e escolher a mesma fazenda não relê
+      avisar('Não foi possível ler os dados da fazenda: ' + (e && e.message ? e.message : 'erro desconhecido') + '.',
+        { rotulo: 'Tentar de novo', fazer: () => { avisar(''); carregarFazenda(); } });
     } finally {
       if (meu === pedido) $('carregando').classList.add('fora');
     }

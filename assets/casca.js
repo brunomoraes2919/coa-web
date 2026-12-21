@@ -362,6 +362,7 @@ function talhoesFiltrados(){
 // O filtro de safra abre na "2ª Safra" (se ela existir). Só uma vez: depois vale o que a pessoa escolher,
 // inclusive "Todas".
 let relatorioSafraInicial = true;
+let colheitaSafraInicial = true, atualizarSafraInicial = true; // idem no View Colheita e no Atualizar Colheita
 function renderRelatorio(){
   preencherSelect(document.getElementById('f-safra'), state.safras.map(s=>s.nome), true);
   if(relatorioSafraInicial && state.safras.some(s=>s.nome==='2ª Safra')){
@@ -495,6 +496,17 @@ function comBotaoCarregando(btn, textoCarregando, tarefa){
 
 // Escala do PNG (nítido no celular/WhatsApp), limitada pela área máxima de canvas do aparelho
 // (iPhone/iPad: ~16,7 Mpx; acima disso o Safari devolve imagem em branco).
+/* Arquivo gerado (PNG, PDF, Excel): no computador baixa direto; no celular e no tablet abre a folha "Arquivo pronto"
+   (assets/celular.js), porque o navegador do celular só aceita download que acontece dentro do toque e estes
+   arquivos ficam prontos segundos depois. O link de download é contado pelo assets/uso.js (Aderência). */
+function entregarArquivo(blob, nome){
+  if(window.coaEntrega){ window.coaEntrega.entregar(blob, nome); return; }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = nome;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
 function escalaPng(el, alvo){
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const area = Math.max(1, el.offsetWidth * el.offsetHeight);
@@ -507,10 +519,9 @@ document.getElementById('btn-export-png').addEventListener('click', (e)=>{
     montarDocumentoExport();
     const el = document.getElementById('export-doc');
     const canvas = await html2canvas(el, {scale:escalaPng(el, 3), backgroundColor:'#ffffff', useCORS:true});
-    const link = document.createElement('a');
-    link.download = nomeArquivoExport('png');
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    const imagem = await new Promise(pronto=>canvas.toBlob(pronto, 'image/png'));
+    if(!imagem) throw new Error('O navegador não conseguiu montar a imagem. Tente o PDF.');
+    entregarArquivo(imagem, nomeArquivoExport('png'));
   });
 });
 
@@ -519,7 +530,8 @@ document.getElementById('btn-export-pdf').addEventListener('click', (e)=>{
     await aguardarBiblioteca('html2canvas'); await aguardarBiblioteca('jspdf');
     montarDocumentoExport();
     const el = document.getElementById('export-doc');
-    const canvas = await html2canvas(el, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    // mesma trava de tamanho do PNG: no iPhone uma tela maior que 16 milhões de pixels sai em branco
+    const canvas = await html2canvas(el, {scale:escalaPng(el, 2), backgroundColor:'#ffffff', useCORS:true});
     const { jsPDF } = window.jspdf;
     const imgData = canvas.toDataURL('image/png');
     const pageWidthMM = 210; // A4 retrato
@@ -548,7 +560,7 @@ document.getElementById('btn-export-pdf').addEventListener('click', (e)=>{
         restante -= fatiaAlturaMM;
       }
     }
-    pdf.save(nomeArquivoExport('pdf'));
+    entregarArquivo(pdf.output('blob'), nomeArquivoExport('pdf'));
   });
 });
 
@@ -557,7 +569,7 @@ document.getElementById('btn-export-pdf').addEventListener('click', (e)=>{
 ===================================================================== */
 function renderColheita(){
   preencherSelect(document.getElementById('c-safra'), state.safras.map(s=>s.nome), true);
-  if(!document.getElementById('c-safra').value) document.getElementById('c-safra').value='2ª Safra';
+  if(colheitaSafraInicial && state.safras.some(s=>s.nome==='2ª Safra')){ document.getElementById('c-safra').value='2ª Safra'; colheitaSafraInicial = false; }
   const safraSel = document.getElementById('c-safra').value;
   const fazendaId = fazendaSelecionadaId();
   const lista = state.talhoes.filter(t=> t.fazendaId===fazendaId && (safraSel==='todas' || t.safra===safraSel)).sort(compararTalhao);
@@ -603,7 +615,7 @@ function renderAtualizarColheita(){
   if(editandoAtualizarColheita()){ atualizarColheitaPendente = true; return; }
   atualizarColheitaPendente = false;
   preencherSelect(document.getElementById('ac-safra'), state.safras.map(s=>s.nome), true);
-  if(!document.getElementById('ac-safra').value) document.getElementById('ac-safra').value='2ª Safra';
+  if(atualizarSafraInicial && state.safras.some(s=>s.nome==='2ª Safra')){ document.getElementById('ac-safra').value='2ª Safra'; atualizarSafraInicial = false; }
   const safraSel = document.getElementById('ac-safra').value;
   const fazendaId = fazendaSelecionadaId();
   const lista = state.talhoes.filter(t=> t.fazendaId===fazendaId && (safraSel==='todas' || t.safra===safraSel)).sort(compararTalhao);
@@ -1007,16 +1019,13 @@ document.getElementById('btn-modelo').addEventListener('click', async ()=>{
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'modelo_talhoes_coa_web.xlsx';
-  link.click();
-  URL.revokeObjectURL(link.href);
+  // (antes o endereço do arquivo era liberado no mesmo instante do clique: no iPhone o modelo não chegava)
+  entregarArquivo(blob, 'modelo_talhoes_coa_web.xlsx');
 });
 
 const inputArquivo = document.getElementById('input-arquivo');
 document.getElementById('btn-escolher').addEventListener('click', ()=> inputArquivo.click());
-inputArquivo.addEventListener('change', e=>{ if(e.target.files[0]) processarArquivo(e.target.files[0]); });
+inputArquivo.addEventListener('change', e=>{ const arq = e.target.files[0]; e.target.value = ''; /* o mesmo arquivo, escolhido de novo, volta a avisar */ if(arq) processarArquivo(arq); });
 
 const dropArea = document.getElementById('drop-area');
 ['dragenter','dragover'].forEach(ev=> dropArea.addEventListener(ev, e=>{ e.preventDefault(); dropArea.classList.add('arrastando'); }));
@@ -1938,8 +1947,8 @@ function cabecalhoRelatorioMec(){
   const faz = (state.fazendas.find(f=>f.id===fazendaSelecionadaId())||{}).nome || '–';
   return { faz, arquivo: mecExport.atual.nomeArquivo, gerado: new Date().toLocaleString('pt-BR') };
 }
-function exportarExcelMec(ind, sel){
-  if(typeof XLSX === 'undefined'){ aguardarBiblioteca('XLSX').then(()=>exportarExcelMec(ind, sel)).catch(e=>alert(e.message)); return; }
+async function exportarExcelMec(ind, sel){
+  await aguardarBiblioteca('XLSX');
   const { headers, dados, linhas: linhaNoArquivo, validacao, validacaoAtencao } = mecExport.atual, cab = cabecalhoRelatorioMec();
   const resumo = [
     ['Relatório de erros — boletins de atividades mecanizadas'], [],
@@ -1956,7 +1965,8 @@ function exportarExcelMec(ind, sel){
   ws2['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{r:0,c:0}, e:{r:linhas.length-1,c:linhas[0].length-1} }) };
   XLSX.utils.book_append_sheet(wb, ws1, 'Resumo');
   XLSX.utils.book_append_sheet(wb, ws2, 'Boletins');
-  XLSX.writeFile(wb, nomeArquivoMec('xlsx'));
+  const conteudo = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+  return { blob: new Blob([conteudo], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nome: nomeArquivoMec('xlsx') };
 }
 /** Logo do COA (branco, para o cabeçalho verde do PDF); carregado uma vez. */
 let logoCoaPdfMec = null;
@@ -2037,7 +2047,7 @@ async function exportarPdfMec(ind, sel){
   });
   const n = doc.getNumberOfPages();
   for(let pg=1; pg<=n; pg++){ doc.setPage(pg); doc.setFontSize(8); doc.setTextColor(...cinza); doc.text(`COA WEB · página ${pg} de ${n}`, W - M, H - 5, { align:'right' }); }
-  doc.save(nomeArquivoMec('pdf'));
+  return { blob: doc.output('blob'), nome: nomeArquivoMec('pdf') };
 }
 document.getElementById('dlg-mec-fechar').addEventListener('click', ()=>document.getElementById('dlg-mec-export').close());
 document.getElementById('form-mec-export').addEventListener('change', atualizarTotalExportMec);
@@ -2053,8 +2063,17 @@ document.getElementById('form-mec-export').addEventListener('submit', async e=>{
   const sel = selecaoExportMec(), ind = linhasExportMec(sel);
   if(!ind.length) return;
   const fmt = document.querySelector('#dlg-mec-export input[name="mec-fmt"]:checked').value;
-  try{ if(fmt === 'pdf') await exportarPdfMec(ind, sel); else exportarExcelMec(ind, sel); document.getElementById('dlg-mec-export').close(); }
+  // um toque gera um arquivo: o botão fica travado até terminar (dois toques seguidos geravam dois arquivos)
+  const botao = e.submitter || e.currentTarget.querySelector('button[type="submit"]');
+  if(botao){ if(botao.disabled) return; botao.disabled = true; }
+  try{
+    const arquivo = fmt === 'pdf' ? await exportarPdfMec(ind, sel) : await exportarExcelMec(ind, sel);
+    // fecha a janela antes de entregar: com ela aberta a folha "Arquivo pronto" do celular ficaria presa atrás
+    document.getElementById('dlg-mec-export').close();
+    entregarArquivo(arquivo.blob, arquivo.nome);
+  }
   catch(erro){ console.error(erro); alert('Não foi possível gerar o relatório: ' + (erro && erro.message ? erro.message : erro)); }
+  finally{ if(botao) botao.disabled = false; }
 });
 
 function renderImportarMecanizadas(){
@@ -2073,7 +2092,7 @@ document.getElementById('form-mec-pims').addEventListener('submit', e=>{ e.preve
 
 const inputArquivoMec = document.getElementById('input-arquivo-mec');
 document.getElementById('btn-escolher-mec').addEventListener('click', ()=> inputArquivoMec.click());
-inputArquivoMec.addEventListener('change', e=>{ if(e.target.files[0]) processarArquivoMecanizadas(e.target.files[0]); });
+inputArquivoMec.addEventListener('change', e=>{ const arq = e.target.files[0]; e.target.value = ''; if(arq) processarArquivoMecanizadas(arq); });
 
 const dropAreaMec = document.getElementById('drop-area-mec');
 ['dragenter','dragover'].forEach(ev=> dropAreaMec.addEventListener(ev, e=>{ e.preventDefault(); dropAreaMec.classList.add('arrastando'); }));
@@ -2328,7 +2347,9 @@ function conferirSenhaDefinitiva(){
   document.getElementById('trocar-salvar').disabled = !tudo;
   return tudo;
 }
+let trocaDeSenhaFechadaPeloSite = false; // fechada pelo próprio site (senha criada ou Sair), e não por Esc ou pelo Voltar
 function abrirTrocaDeSenha(){
+  trocaDeSenhaFechadaPeloSite = false;
   const dlg = document.getElementById('dlg-trocar-senha');
   document.getElementById('form-trocar-senha').reset();
   document.getElementById('trocar-nova').type = 'password';
@@ -2340,11 +2361,17 @@ function abrirTrocaDeSenha(){
   document.getElementById('trocar-nova').focus();
 }
 function fecharTrocaDeSenha(){
+  trocaDeSenhaFechadaPeloSite = true;
   const dlg = document.getElementById('dlg-trocar-senha');
   if(dlg.open) dlg.close(); else dlg.removeAttribute('open');
 }
 // a janela não fecha com Esc: só criando a senha ou saindo
 document.getElementById('dlg-trocar-senha').addEventListener('cancel', e=>e.preventDefault());
+// o navegador só respeita o "não fechar" uma vez por interação (Esc duas vezes, ou o Voltar do Android duas vezes,
+// fechava a janela e a pessoa seguia com a senha padrão): se fechou e a senha definitiva ainda falta, abre de novo
+document.getElementById('dlg-trocar-senha').addEventListener('close', ()=>{
+  if(!trocaDeSenhaFechadaPeloSite && sessao && sessao.trocarSenha) setTimeout(abrirTrocaDeSenha, 0);
+});
 ['trocar-nova','trocar-confirma'].forEach(id=>document.getElementById(id).addEventListener('input', conferirSenhaDefinitiva));
 document.getElementById('trocar-ver').addEventListener('change', e=>{
   const tipo = e.target.checked ? 'text' : 'password';
@@ -2510,9 +2537,12 @@ function lerFormUsuario(u){
 }
 
 async function salvarEdicaoUsuario(){
+  // o usuário do formulário, guardado agora: clicar em "editar" de outra linha enquanto salva trocava o alvo no meio
+  // do caminho e gravava as fazendas e as categorias deste formulário no outro usuário
+  const idAlvo = usuarioEditandoId;
   const nome = document.getElementById('nu-nome').value.trim();
   if(!nome){ alert('Informe o nome.'); return; }
-  const alvo = state.usuarios.find(x=>x.id===usuarioEditandoId);
+  const alvo = state.usuarios.find(x=>x.id===idAlvo);
   if(!alvo || !podeGerenciarUsuario(alvo)){ alert('Você não tem permissão para alterar este usuário.'); return; }
   const { perfil, somenteNome, todasFazendas, fazendasPermitidas, categoriasPermitidas, coordenador, equipe } = lerFormUsuario(alvo);
   if(coordenador && !equipe){ alert('Escolha a fazenda e a equipe do PIMS do coordenador.'); return; }
@@ -2522,36 +2552,36 @@ async function salvarEdicaoUsuario(){
   const dadosPerfil = { nome, perfil };
   // todas_fazendas só o ADMINISTRADOR+ envia (o banco recusa de outro jeito) e só se a coluna existe
   if(state.adminMaisDisponivel && sessao.super && !somenteNome) dadosPerfil.todas_fazendas = todasFazendas;
-  const { error: erroPerfil } = await sb.from('perfis').update(dadosPerfil).eq('id', usuarioEditandoId);
+  const { error: erroPerfil } = await sb.from('perfis').update(dadosPerfil).eq('id', idAlvo);
   if(erroPerfil){ alert('Erro ao salvar: '+erroPerfil.message); btn.disabled = false; return; }
 
   // o próprio ADMINISTRADOR+ (ou outro) só tem o nome alterado: fazendas e categorias ficam como estão
   if(!somenteNome){
-  await sb.from('usuario_fazendas').delete().eq('usuario_id', usuarioEditandoId);
+  await sb.from('usuario_fazendas').delete().eq('usuario_id', idAlvo);
   if(fazendasPermitidas.length){
-    const linhas = fazendasPermitidas.map(fid=>({ usuario_id: usuarioEditandoId, fazenda_id: fid }));
+    const linhas = fazendasPermitidas.map(fid=>({ usuario_id: idAlvo, fazenda_id: fid }));
     const { error: erroPerm } = await sb.from('usuario_fazendas').insert(linhas);
     if(erroPerm){ alert('Perfil salvo, mas houve erro nas permissões de fazenda: '+erroPerm.message); }
   }
 
   // categorias: só se a tabela usuario_categorias existe no banco
   if(state.categoriasDisponiveis !== false){
-    const { error: erroApagarCat } = await sb.from('usuario_categorias').delete().eq('usuario_id', usuarioEditandoId);
+    const { error: erroApagarCat } = await sb.from('usuario_categorias').delete().eq('usuario_id', idAlvo);
     if(erroApagarCat){ alert('Perfil salvo, mas houve erro nas categorias: '+erroApagarCat.message); }
     else if(categoriasPermitidas.length){
-      const linhasCat = categoriasPermitidas.map(ch=>({ usuario_id: usuarioEditandoId, categoria: ch }));
+      const linhasCat = categoriasPermitidas.map(ch=>({ usuario_id: idAlvo, categoria: ch }));
       const { error: erroCat } = await sb.from('usuario_categorias').insert(linhasCat);
       if(erroCat){ alert('Perfil salvo, mas houve erro nas categorias: '+erroCat.message); }
     }
   }
   // equipe do coordenador: grava a escolhida; quem deixou de ser coordenador perde o vínculo
-  const erroEquipe = await salvarEquipeDoUsuario(usuarioEditandoId, coordenador ? equipe : null);
+  const erroEquipe = await salvarEquipeDoUsuario(idAlvo, coordenador ? equipe : null);
   if(erroEquipe){ alert('Perfil salvo, mas houve erro ao vincular a equipe do PIMS: '+erroEquipe); }
   }
   btn.disabled = false;
 
-  if(sessao && sessao.id===usuarioEditandoId) sessao = { ...sessao, nome, perfil };
-  cancelarEdicaoUsuario();
+  if(sessao && sessao.id===idAlvo) sessao = { ...sessao, nome, perfil };
+  if(usuarioEditandoId === idAlvo) cancelarEdicaoUsuario();
   await recarregarTudoDoSupabase();
 }
 
@@ -3255,6 +3285,7 @@ function irParaChuva(vista){
   if(!chuvaFrame){
     const frame = document.createElement('iframe');
     frame.id = 'chuva-frame';
+    frame.allow = 'web-share'; // celular: a folha "Arquivo pronto" pode abrir o compartilhar do aparelho (assets/celular.js)
     frame.title = 'Chuva por talhão';
     frame.addEventListener('load', ()=>{
       if(frame !== chuvaFrame) return;
@@ -3518,6 +3549,7 @@ function irParaAderencia(){
   if(aderenciaFrame) return;
   const frame = document.createElement('iframe');
   frame.id = 'aderencia-frame';
+  frame.allow = 'web-share'; // celular: a folha "Arquivo pronto" pode abrir o compartilhar do aparelho (assets/celular.js)
   frame.title = 'Aderência de utilização da plataforma';
   frame.addEventListener('load', ()=>{ if(frame === aderenciaFrame) coaLoader.esconder(); });
   coaLoader.mostrar('Abrindo a Aderência de utilização', true);
@@ -3637,7 +3669,7 @@ function irParaPrevisao(vista){
   }
   const frame = document.createElement('iframe');
   frame.id = 'previsao-frame';
-  frame.allow = 'fullscreen; screen-wake-lock'; // Modo TV
+  frame.allow = 'fullscreen; screen-wake-lock; web-share'; // Modo TV; relatório em PDF pela folha do aparelho no celular
   frame.title = 'Previsão do Tempo';
   frame.addEventListener('load', ()=>{
     if(frame !== previsaoFrame) return;
@@ -3732,6 +3764,7 @@ function irParaValidacao(vista){
   if(!validFrame){
     const frame = document.createElement('iframe');
     frame.id = 'validacao-frame';
+    frame.allow = 'web-share'; // celular: a folha "Arquivo pronto" pode abrir o compartilhar do aparelho (assets/celular.js)
     frame.title = 'Validação PIMS';
     frame.addEventListener('load', ()=>{
       if(frame !== validFrame) return;
@@ -3817,6 +3850,7 @@ function irParaControle(vista){
   if(!ctrlFrame){
     const frame = document.createElement('iframe');
     frame.id = 'controle-frame';
+    frame.allow = 'web-share'; // celular: a folha "Arquivo pronto" pode abrir o compartilhar do aparelho (assets/celular.js)
     frame.title = 'Controle Técnico';
     frame.addEventListener('load', ()=>{
       if(frame !== ctrlFrame) return;
@@ -4077,12 +4111,18 @@ async function recarregarTudoDoSupabase(){
       sb.from('senha_provisoria').select('usuario_id'),
       sb.rpc('admin_tem_senha_padrao')
     ]);
+    // falha passageira (rede, servidor) numa destas tabelas não quer dizer "script ainda não rodado": conta como
+    // falha de carga (fica a lista que já estava) em vez de trocar a tela para o modo antigo e pedir o script
+    const passageira = r => !!r.error && !erroTabelaInexistente(r.error);
+    if(passageira(sp) || passageira(ce) || passageira(uc)) falhou = true;
     // erro = script 0011 ainda não rodado: o site segue com o "redefinir senha" antigo
-    state.senhaPadraoDisponivel = !sp.error && !tp.error;
-    state.temSenhaPadrao = !tp.error && tp.data === true;
+    if(!passageira(sp)){
+      state.senhaPadraoDisponivel = !sp.error && !tp.error;
+      state.temSenhaPadrao = !tp.error && tp.data === true;
+    }
     const comSenhaProvisoria = new Set(sp.error ? [] : (sp.data || []).map(l=>l.usuario_id));
     // erro = tabela ainda não criada (script 0010): o perfil Coordenador avisa em vez de gravar
-    state.equipesDisponiveis = !ce.error;
+    if(!passageira(ce)) state.equipesDisponiveis = !ce.error;
     const equipesDosUsuarios = ce.error ? [] : (ce.data || []);
     state.equipesPims = vp.error ? [] : (vp.data || []).map(l=>({
       unidade: l.unidade,
@@ -4091,7 +4131,7 @@ async function recarregarTudoDoSupabase(){
     const perfis = pf.data || [];
     const permissoes = uf.data || [];
     // erro na consulta (tabela ainda não criada no banco) = sem controle por categoria: todos veem todas
-    state.categoriasDisponiveis = !uc.error;
+    if(!passageira(uc)) state.categoriasDisponiveis = !uc.error;
     const permCategorias = uc.error ? [] : (uc.data || []);
     // sem os perfis ou sem as fazendas de cada usuário não dá para montar a lista: fica a que já estava
     if(pf.error || uf.error) falhou = true;
@@ -4112,6 +4152,22 @@ async function recarregarTudoDoSupabase(){
   return !falhou;
 }
 
+/* Mudança no banco avisada em tempo real: recarrega uma vez só depois de 400 ms sem novos avisos (uma gravação em lote
+   manda um aviso por linha) e nunca enquanto a pessoa digita num campo de uma página da casca, porque a recarga redesenha
+   as tabelas e apagava a edição em curso. Espera o campo perder o foco, por até um minuto. */
+let recargaAgendada = null;
+function recarregarPorMudanca(){
+  clearTimeout(recargaAgendada);
+  let tentativas = 0;
+  const tentar = ()=>{
+    const a = document.activeElement;
+    const digitando = a && ((a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/.test(a.type)) || a.tagName === 'TEXTAREA') && a.closest('.page.active');
+    if(digitando && ++tentativas < 40){ recargaAgendada = setTimeout(tentar, 1500); return; }
+    recarregarTudoDoSupabase();
+    carregarCategoriasDoUsuario().then(aplicarCategoriasDoUsuario);
+  };
+  recargaAgendada = setTimeout(tentar, 400);
+}
 /* o banco respondeu que a tabela não existe (script ainda não rodado)? Qualquer outro erro NÃO é isso. */
 function erroTabelaInexistente(error){
   return !!error && (error.code === 'PGRST205' || error.code === '42P01'
@@ -4140,7 +4196,7 @@ function aplicarCategoriasDoUsuario(){
   // categoria Rastreamento retirada: o módulo fecha já (e com ele a conexão com o servidor do Tracker)
   if(!podeCategoria('rastreamento') && rastreamentoFrame) descarregarRastreamento();
   const naTelaDeCategorias = document.getElementById('categoria-screen').style.display !== 'none';
-  if(naTelaDeCategorias) mostrarCategoriaScreen();
+  if(naTelaDeCategorias) atualizarCartoesDaCategoria();
   else if(categoriaAtual && CATEGORIAS.some(c=>c.chave===categoriaAtual) && !podeCategoria(categoriaAtual)) mostrarCategoriaScreen();
   if(sessao.perfil === 'admin') renderUsuarios(); // as caixas de categoria do formulário dependem da lista dele
 }
@@ -4150,10 +4206,7 @@ function configurarRealtime(){
   if(canalRealtime) return;
   canalRealtime = sb.channel('coa-web-mudancas');
   ['talhoes','fazendas','variedades','safras','perfis','usuario_fazendas','usuario_categorias'].forEach(tabela=>{
-    canalRealtime.on('postgres_changes', {event:'*', schema:'public', table:tabela}, ()=>{
-      recarregarTudoDoSupabase();
-      carregarCategoriasDoUsuario().then(aplicarCategoriasDoUsuario);
-    });
+    canalRealtime.on('postgres_changes', {event:'*', schema:'public', table:tabela}, recarregarPorMudanca);
   });
   canalRealtime.subscribe();
 }
@@ -4163,6 +4216,13 @@ async function carregarSessaoEDados(){
   if(!user){ mostrarTelaLogin(); return; }
 
   const { data: perfil, error: perfilErr } = await sb.from('perfis').select('*').eq('id', user.id).single();
+  // PGRST116 = a consulta não achou a linha: aí sim o usuário não tem perfil. Qualquer outro erro (rede, servidor fora do ar)
+  // é falha de leitura: avisa e NÃO encerra a sessão (o Sair encerra a pessoa em todos os aparelhos).
+  if(perfilErr && perfilErr.code !== 'PGRST116'){
+    mostrarTelaLogin();
+    document.getElementById('login-erro').textContent = 'Não foi possível ler o seu cadastro agora (falha de conexão ou do servidor). Recarregue a página em instantes.';
+    return;
+  }
   if(perfilErr || !perfil){
     document.getElementById('login-erro').textContent = 'Seu usuário ainda não tem perfil configurado. Fale com o administrador.';
     coaLoader.esconder();
@@ -4388,11 +4448,17 @@ function mostrarBoasVindas(){
   mostrarCuriosidade();
 }
 function mostrarCategoriaScreen(){
+  categoriaAtual = null; // na tela inicial não há módulo aberto: o tempo aqui não conta para o último módulo (Aderência)
   coaLoader.esconder();
   document.getElementById('app-shell').style.display = 'none';
   document.getElementById('categoria-screen').style.display = 'flex';
   montarFundoCategorias();
   mostrarBoasVindas();
+  atualizarCartoesDaCategoria();
+}
+/* Só o que depende das permissões: quais cartões aparecem, o aviso de "nenhuma categoria" e o nome de quem entrou.
+   É o que se refaz quando o banco avisa uma mudança (a saudação, o "Você sabia?" e o fundo ficam como estão). */
+function atualizarCartoesDaCategoria(){
   const cardAdministracao = document.getElementById('card-administracao');
   if(cardAdministracao) cardAdministracao.style.display = sessao && sessao.perfil==='admin' ? '' : 'none';
   const cardAderencia = document.getElementById('card-aderencia');

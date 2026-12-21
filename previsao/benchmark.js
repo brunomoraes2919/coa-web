@@ -71,11 +71,12 @@
       try {
         dados = await ctx.carregar(B.hojeMT());
         erroLeitura = '';
+        carregadoEm = Date.now(); // só a leitura que deu certo vale por 30 minutos: a que falhou é refeita na próxima abertura da aba
       } catch (e) {
         if (!dados) dados = { previsoes: [], observado: [], metricas: [] };
         erroLeitura = 'Não foi possível ler o benchmark: ' + (e && e.message ? e.message : e);
+        carregadoEm = 0;
       }
-      carregadoEm = Date.now();
     }
     desenhar();
   }

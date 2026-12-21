@@ -373,6 +373,9 @@ button, input, select { font: inherit; color: inherit; }
 .embed .marca-titulo { font-size: 20px; }
 .embed .topo { padding-left: 34px; padding-right: 34px; margin: 0 -28px; }
 @media (max-width: 900px) { .embed .topo { padding-left: 14px; padding-right: 14px; } .embed .marca-sub { display: none; } }
+/* celular dentro do COA WEB: a página tem 14 px de margem e o cabeçalho tem de recuar os mesmos 14 px (recuava 28 e a
+   tela ficava 14 px mais larga de cada lado, com rolagem de lado e os rótulos cortados) */
+@media (max-width: 640px) { .embed .topo { margin: 0 -14px; } }
 
 /* ============================ BOTÕES DO TOPO ============================ */
 .botao-acao {
@@ -593,8 +596,7 @@ button, input, select { font: inherit; color: inherit; }
    O topo quebra em linhas (filtros, ações, abas) em vez de estourar a largura; a tabela de períodos das
    metas vira um cartão por período. */
 @media (max-width: 640px) {
-  /* no celular o topo rola junto com a página: preso, ele tomava um quarto da tela */
-  .topo { position: static; }
+  /* no celular o topo sobe com a página e só as abas das fazendas ficam presas (recuo medido em assets/celular.js) */
   .topo-linha { gap: 10px; }
   .filtros { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campo-select { min-width: 0; }
@@ -604,6 +606,14 @@ button, input, select { font: inherit; color: inherit; }
   .alternador { flex: 1 1 100%; }
   .alternador button { flex: 1 1 0; justify-content: center; text-align: center; }
   .contexto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* celular (21/12/2026): Exportar com nome, sem o Modo TV (é para a televisão), datas da faixa em duas colunas */
+  .topo-acoes .botao-acao { flex: 1 1 auto; justify-content: center; }
+  #btn-exportar span { display: inline; }
+  #btn-tv { display: none; }
+  .atualizado { flex: 1 1 100%; margin-right: 0; }
+  .destaque-datas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+  .destaque-datas li, .destaque-datas li:first-child { padding: 0; border-left: 0; }
 
   .tabela-periodos, .tabela-periodos tbody { display: block; width: 100%; }
   .tabela-periodos thead { display: none; }

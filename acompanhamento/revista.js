@@ -1292,10 +1292,9 @@
         pdf.addImage(bytes, 'JPEG', 0, 0, 210, 297, 'p' + i, 'NONE');
       }
       pdf.setProperties({ title: 'Relatório de plantio - ' + ed.nome + ' - ' + ed.safraNome, creator: 'COA WEB · Acompanhamento Operacional' });
-      var url = URL.createObjectURL(pdf.output('blob'));
-      var a = document.createElement('a'); a.href = url; a.download = nomeArquivo(ed);
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      // computador: baixa direto; celular e tablet: a folha "Arquivo pronto" espera o toque (assets/celular.js),
+      // porque o PDF só fica pronto segundos depois do toque em "Baixar PDF"
+      window.coaEntrega.entregar(pdf.output('blob'), nomeArquivo(ed));
       if ($('rv-status').textContent === 'Gerando o PDF…') $('rv-status').textContent = antes;
     } catch (err) { $('rv-status').textContent = 'Não foi possível gerar o PDF: ' + (err && err.message ? err.message : err); }
     finally { estadoRv.baixando = false; b.disabled = !estadoRv.pronto; }

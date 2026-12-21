@@ -219,7 +219,9 @@
     });
     rel.fazendas.forEach((f, i) => { pdf.addPage('a4', 'landscape'); paginaDaFazenda(pdf, f, i + 2); });
     pdf.setProperties({ title: R.paraPdf('Previsão do Tempo — Fazendas — ' + fmtDia(hoje)), creator: 'COA WEB' });
-    pdf.save(R.nomeArquivo(hoje));
+    // computador: baixa direto; celular e tablet: a folha "Arquivo pronto" espera o toque (assets/celular.js),
+    // porque o PDF só fica pronto segundos depois do toque em "Relatório" e o navegador do celular recusa esse download
+    window.coaEntrega.entregar(pdf.output('blob'), R.nomeArquivo(hoje));
   }
 
   window.PrevisaoRelatorio = { gerar };

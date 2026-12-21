@@ -92,6 +92,7 @@ html.embed .campo-unidade { display: none; }
 /* ============================ CONTEÚDO ============================ */
 .vista { padding: 16px 34px 28px; display: flex; flex-direction: column; gap: 14px; }
 .aviso { margin: 14px 34px 0; padding: 10px 14px; border-radius: var(--raio-p); background: var(--atencao-fundo); border: 1px solid #EBD49A; color: #6B4500; font-size: 13px; }
+.aviso-acao { margin-left: 6px; height: 30px; padding: 0 12px; border: 1px solid currentColor; border-radius: var(--raio-p); background: #fff; color: inherit; font-weight: 600; cursor: pointer; }
 .explica { font-size: 13px; color: var(--texto-suave); max-width: 900px; }
 .explica b { color: var(--texto); font-weight: 600; }
 .vazio { padding: 26px 18px; text-align: center; color: var(--texto-suave); }
@@ -265,4 +266,29 @@ button.resumo-item:hover { border-color: #AAB8AE; }
   .tabela th, .tabela td { padding: 7px 8px; }
   .chuva-cel .barra-mm { display: none; }
   #tab-talhoes .col-opc { display: none; }
+}
+
+/* ============================ CELULAR (21/12/2026) ============================
+   O cabeçalho sobe com a página e só as abas ficam presas (assets/tema-locks.css + celular.js). Aqui: filtros
+   em duas colunas com a caixa "Tabela" na linha inteira, os dois botões lado a lado e a tabela dos talhões
+   solta na página (sem rolagem dentro de rolagem). */
+@media (max-width: 720px) {
+  .filtros { grid-auto-flow: dense; gap: 10px; }
+  .campo-chave { grid-column: 1 / -1; }
+  .campo-select .chave-caixa { gap: 24px; }
+  .barra-acoes { flex-wrap: wrap; gap: 8px; }
+  .barra-acoes .botao-acao { flex: 1 1 0; justify-content: center; }
+  .atualizado { flex: 1 1 100%; order: 2; }
+  .cartao-tabela { max-height: none; }
+  .cartao-mapa { height: 62dvh; }
+  .mapa-barra { gap: 8px 12px; }
+  .mapa-barra .segmentado { flex: 1 1 100%; }
+  .mapa-barra .segmentado button { flex: 1 1 0; }
+  .periodo-texto { margin-left: 0; }
+  .mapa-botoes button { width: 44px; height: 44px; }
+  .busca { height: 44px; max-width: none; flex: 1 1 100%; }
+  .detalhe-fechar { width: 40px; height: 40px; }
+  .grade-rolagem { max-height: 72dvh; }
+  .grade td { height: 32px; min-width: 38px; }
+  .tabela td { padding-top: 10px; padding-bottom: 10px; }
 }

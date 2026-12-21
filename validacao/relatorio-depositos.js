@@ -230,14 +230,9 @@
     const [jsPDF, logo] = await Promise.all([carregarJsPdf(), carregarLogo()]);
     const doc = criarDocumento(jsPDF, dados, logo);
     const nome = nomeArquivo(dados.fazenda);
-    // o download passa por um <a download> clicado pelo código: o assets/uso.js conta o relatório (Aderência)
-    const url = URL.createObjectURL(doc.output('blob'));
-    const a = document.createElement('a');
-    a.href = url; a.download = nome;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // computador: baixa direto; celular e tablet: a folha "Arquivo pronto" espera o toque (assets/celular.js), porque o PDF
+    // só fica pronto depois de buscar a biblioteca e o logo. O link de download é contado pelo assets/uso.js (Aderência).
+    window.coaEntrega.entregar(doc.output('blob'), nome);
     return nome;
   }
 

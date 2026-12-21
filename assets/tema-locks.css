@@ -105,6 +105,7 @@ dialog::backdrop { background: rgba(14, 36, 32, .42); backdrop-filter: blur(2px)
 }
 .botao-acao:hover:not(:disabled) { background: var(--locks-afundado) !important; border-color: #c4bdb2 !important; }
 .botao-acao:active:not(:disabled) { transform: scale(.98); }
+.botao-acao svg { flex: none; }
 .botao-acao.principal {
   background: var(--locks-verde) !important; border-color: var(--locks-verde) !important; color: #fff !important;
 }
@@ -123,7 +124,8 @@ select.campo, input.campo {
   border-color: var(--locks-verde-claro) !important; box-shadow: 0 0 0 3px rgba(0, 117, 100, .12); outline: none;
 }
 .campo-select > span:first-child, .campo-chave > span:first-child {
-  font-size: 11px !important; letter-spacing: .1em !important; color: var(--locks-tinta-2) !important;
+  font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important;
+  color: var(--locks-tinta-2) !important;
 }
 
 /* cartões: hairline quente e raio 10 (sem animação própria: são redesenhados a cada filtro e piscariam) */
@@ -172,17 +174,12 @@ select.campo, input.campo {
 }
 
 /* ------------------------------------------------------------------
-   Cabeçalho dos módulos (.barra/.marca): título como as páginas do Locks AgTech — tinta, mais firme, com o
-   traço âmbar antes do subtítulo; a barra fica branca com a hairline quente embaixo
+   Cabeçalho dos módulos (.barra/.marca): título como as páginas do Locks AgTech — tinta, mais firme; a barra
+   fica branca com a hairline quente embaixo (o traço âmbar antes do subtítulo saiu em 21/12/2026)
    ------------------------------------------------------------------ */
 .barra { background: var(--locks-superficie) !important; border-bottom-color: var(--locks-linha) !important; }
 .marca-titulo { color: var(--locks-tinta) !important; font-size: 22px !important; font-weight: 600 !important; letter-spacing: -.028em !important; }
 .marca-sub { color: var(--locks-tinta-2) !important; }
-.marca-sub::before {
-  content: ''; display: inline-block; width: 16px; height: 2px; margin: 0 8px 3px 0; border-radius: 2px;
-  background: var(--locks-ambar); vertical-align: middle;
-}
-html.embed .marca-sub::before, .tv .marca-sub::before { display: none; }
 /* no Operacional o título fica ao lado do logo: um pouco menor */
 .topo .marca-titulo { font-size: 17px !important; }
 .topo { background: rgba(255, 255, 255, .97) !important; border-bottom-color: var(--locks-linha) !important; }
@@ -194,15 +191,15 @@ html.embed .marca-sub::before, .tv .marca-sub::before { display: none; }
 
 /* quadros clicáveis (pendências da Validação, resumo da Chuva, cartões de KPI com detalhe): sobem um pouco ao
    passar o mouse e afundam no clique, como os cartões da central de módulos */
-.pend, button.resumo-item, .kpi[data-ir], .kpi[role="button"] {
+button.resumo-item, .kpi[data-ir], .kpi[role="button"] {
   transition: transform var(--mov-rapida) var(--mov-padrao), box-shadow var(--mov-media) var(--mov-padrao),
     border-color var(--mov-rapida) var(--mov-padrao), background-color var(--mov-rapida) var(--mov-padrao);
 }
-.pend:hover, button.resumo-item:hover, .kpi[data-ir]:hover, .kpi[role="button"]:hover {
+button.resumo-item:hover, .kpi[data-ir]:hover, .kpi[role="button"]:hover {
   transform: translateY(-2px); box-shadow: var(--sombra); border-color: var(--locks-linha-forte);
 }
-.pend.zero:hover { transform: none; box-shadow: none; }
-.pend:active, button.resumo-item:active { transform: translateY(0) scale(.99); transition-duration: 60ms; }
+button.resumo-item:active { transform: translateY(0) scale(.99); transition-duration: 60ms; }
+.pend { transition: background-color var(--mov-rapida) var(--mov-padrao); }
 
 /* botões dos módulos: resposta ao toque e foco visível, sem mudar cor nem tamanho */
 button, .botao, .btn { -webkit-tap-highlight-color: transparent; }
@@ -220,5 +217,95 @@ h1, h2, h3 { text-wrap: balance; }
 .kpi-valor, .resumo-valor, .pend > b { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pend:hover, button.resumo-item:hover, .kpi[data-ir]:hover, .kpi[role="button"]:hover { transform: none; }
+  button.resumo-item:hover, .kpi[data-ir]:hover, .kpi[role="button"]:hover { transform: none; }
+}
+
+/* ==================================================================
+   Limpeza de 21/12/2026 — menos enfeite, mais leitura (casca e módulos)
+   Maiúsculas espaçadas ficam só no cabeçalho das tabelas e nos grupos do menu: rótulo de campo e de indicador
+   passa a ser texto comum, pequeno e em tinta média. Nada de função muda.
+   ================================================================== */
+.resumo-rotulo, .kpi-rotulo {
+  font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important;
+  color: var(--locks-tinta-2) !important;
+}
+
+/* ==================================================================
+   Celular e tablet (21/12/2026) — camada comum dos módulos
+   Toque: botão, campo e aba com altura de dedo; campo em 16 px (abaixo disso o iPhone aproxima a tela ao tocar).
+   Cabeçalho: no celular ele sobe com a página e só as abas ficam presas no topo (movimento.js mede o recuo).
+   Sem !important em display: quem mostra e esconde é o JS de cada tela.
+   ================================================================== */
+@media (max-width: 900px), (pointer: coarse) {
+  .botao-acao { height: 44px; min-width: 44px; }
+  .campo-select select, .campo-data input, .campo-select input, .busca input, .busca-produto input,
+  select.campo, input.campo { height: 44px; font-size: 16px; }
+  .campo-select .chave-caixa { height: 44px; font-size: 15px; }
+  .campo-select .chave-caixa input, .chave input { width: 20px; height: 20px; }
+  .abas button { min-height: 46px; }
+  .segmentado button { min-height: 40px; }
+  .botao-icone { width: 44px; height: 44px; }
+  .alternador button { min-height: 40px; }
+  .lembrete-atualizar .lembrete-botao { height: 40px; }
+  .lembrete-atualizar .lembrete-fechar { width: 40px; height: 40px; }
+}
+@media (max-width: 900px) {
+  .barra, .app > .topo { top: calc(-1 * var(--barra-recuo, 0px)); }
+  /* as abas rolam de lado: a borda direita esmaece para mostrar que há mais */
+  .abas {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 24px;
+  }
+  /* tabela larga: rola de lado dentro do quadro, com sombra na borda que ainda tem coluna */
+  .tabela-rolagem {
+    background:
+      linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 28px 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 28px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(27, 32, 30, .14), rgba(27, 32, 30, 0)) left center / 10px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(27, 32, 30, .14), rgba(27, 32, 30, 0)) right center / 10px 100% no-repeat scroll;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Folha "Arquivo pronto" (assets/celular.js): no celular e no tablet o arquivo gerado espera o toque
+   ------------------------------------------------------------------ */
+.coa-folha-fundo {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(14, 36, 32, .45); animation: plat-surgir var(--mov-media) var(--mov-saida);
+}
+.coa-folha {
+  width: min(520px, 100%); max-height: 92dvh; overflow: auto; background: #fff; color: var(--locks-tinta);
+  border-radius: 16px 16px 0 0; box-shadow: var(--sombra-alta); padding-bottom: env(safe-area-inset-bottom);
+  animation: coa-folha-subir 240ms var(--mov-saida) both; outline: none;
+}
+@keyframes coa-folha-subir { from { transform: translateY(24px); opacity: 0; } }
+.coa-folha-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 8px 6px 18px; }
+.coa-folha-cab h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+.coa-folha-fechar {
+  width: 44px; height: 44px; border: 0; background: none; border-radius: 8px; font-size: 24px; line-height: 1;
+  color: var(--locks-tinta-2); cursor: pointer;
+}
+.coa-folha-corpo { display: flex; flex-direction: column; gap: 12px; padding: 4px 18px 18px; }
+.coa-folha-corpo p { margin: 0; }
+.coa-folha-previa {
+  display: block; width: 100%; max-height: 42dvh; object-fit: contain; background: var(--locks-afundado);
+  border: 1px solid var(--locks-linha); border-radius: 8px; -webkit-touch-callout: default;
+}
+.coa-folha-nome { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.coa-folha-nome strong { overflow-wrap: anywhere; font-weight: 600; }
+.coa-folha-nome span, .coa-folha-dica, .coa-folha-aviso { font-size: 13px; color: var(--locks-tinta-2); }
+.coa-folha-aviso.erro { color: var(--ruim); }
+.coa-folha-acoes { display: flex; flex-direction: column; gap: 8px; }
+.coa-folha-botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px;
+  padding: 0 16px; border: 1px solid var(--locks-linha-forte); border-radius: 8px; background: #fff;
+  color: var(--locks-verde); font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.coa-folha-botao.principal { background: var(--locks-verde); border-color: var(--locks-verde); color: #fff; }
+.coa-folha-botao svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 601px) {
+  .coa-folha-fundo { align-items: center; }
+  .coa-folha { border-radius: 14px; }
 }
