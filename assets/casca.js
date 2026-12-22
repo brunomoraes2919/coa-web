@@ -3357,7 +3357,7 @@ window.addEventListener('message', ev=>{
      o mesmo caminho da barra do rodapé, e todos os módulos seguem.
    ===================================================================== */
 // 'cercas' é o botão Cadastros (só consulta); as outras abas dele (veículos, motoristas...) também avisam 'cercas'
-const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','central-relatorios','alertas','cercas','ranking'];
+const RASTREAMENTO_ROTAS = ['dashboard','mapa-ao-vivo','historico','reproducao','relatorios','central-relatorios','alertas','missoes','cercas','ranking'];
 const RASTREAMENTO_ROTA_INICIAL = 'dashboard';
 let rastreamentoFrame = null;   // iframe #rastreamento-frame (criado na primeira entrada; removido ao sair)
 let rastreamentoGeracao = 0;    // muda a cada abertura e descarga: a conferência que chega atrasada não cria o iframe
